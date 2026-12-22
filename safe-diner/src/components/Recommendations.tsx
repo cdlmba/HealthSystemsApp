@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Map, Navigation, Pencil, Plus, ExternalLink } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, ExternalLink } from 'lucide-react';
 import {
   formatInspectionDate,
   hasNewConcern,
@@ -7,20 +7,24 @@ import {
   titleCase,
   type PreferencesDraft,
   type RankedRestaurant,
+  type RatingSummary,
 } from '../lib/restaurants';
-import { mapsDirectionsUrl, mapsEmbedUrl, mapsQuery, mapsSearchUrl } from '../lib/maps';
+import { mapsEmbedUrl, mapsQuery } from '../lib/maps';
 import type { Restaurant } from '../types';
 import { FlagChips, ScoreBadge } from './Flags';
+import MapLinks from './MapLinks';
+import { averageText, ratingText } from './Ratings';
 
 interface Props {
   ranked: RankedRestaurant[];
   preferences: PreferencesDraft;
+  ratings: Record<string, RatingSummary>;
   onAdd: () => void;
   onEdit: (restaurant: Restaurant) => void;
   onBrowse: () => void;
 }
 
-export default function Recommendations({ ranked, preferences, onAdd, onEdit, onBrowse }: Props) {
+export default function Recommendations({ ranked, preferences, ratings, onAdd, onEdit, onBrowse }: Props) {
   const recommended = ranked.filter((r) => r.recommended);
   const excluded = ranked.filter((r) => !r.recommended);
   const flagged = ranked.filter((r) => hasNewConcern(r.flags));
@@ -61,7 +65,7 @@ export default function Recommendations({ ranked, preferences, onAdd, onEdit, on
 
       <ul className="list">
         {recommended.map((item) => (
-          <RestaurantRow key={item.restaurant.id} item={item} onEdit={onEdit} />
+          <RestaurantRow key={item.restaurant.id} item={item} ratings={ratings} onEdit={onEdit} />
         ))}
       </ul>
 
@@ -70,7 +74,7 @@ export default function Recommendations({ ranked, preferences, onAdd, onEdit, on
           <h2 className="section-title">Not recommended right now</h2>
           <ul className="list">
             {excluded.map((item) => (
-              <RestaurantRow key={item.restaurant.id} item={item} onEdit={onEdit} />
+              <RestaurantRow key={item.restaurant.id} item={item} ratings={ratings} onEdit={onEdit} />
             ))}
           </ul>
         </>
@@ -79,12 +83,21 @@ export default function Recommendations({ ranked, preferences, onAdd, onEdit, on
   );
 }
 
-function RestaurantRow({ item, onEdit }: { item: RankedRestaurant; onEdit: (r: Restaurant) => void }) {
+interface RowProps {
+  item: RankedRestaurant;
+  ratings: Record<string, RatingSummary>;
+  onEdit: (r: Restaurant) => void;
+}
+
+function RestaurantRow({ item, ratings, onEdit }: RowProps) {
   const [open, setOpen] = useState(false);
   const { restaurant, establishment, health, flags, reasons, blockers } = item;
-  const query = mapsQuery(restaurant.name, establishment?.address || restaurant.address);
+  const address = establishment?.address || restaurant.address;
+  const query = mapsQuery(restaurant.name, address);
   const embed = open ? mapsEmbedUrl(query) : null;
   const latest = establishment?.inspections[0];
+  const summary = restaurant.establishmentId ? ratings[restaurant.establishmentId] : undefined;
+  const rating = ratingText(restaurant.personalRating, summary);
 
   return (
     <li className={`card${item.recommended ? '' : ' card-muted'}`}>
@@ -94,8 +107,11 @@ function RestaurantRow({ item, onEdit }: { item: RankedRestaurant; onEdit: (r: R
           <div className="row-title">{restaurant.name}</div>
           <div className="row-sub">
             {restaurant.cuisine} · {priceLabel(restaurant.priceLevel)}
-            {restaurant.personalRating ? ` · ★ ${restaurant.personalRating}` : ''}
+            {rating ? ` · ${rating}` : ''}
           </div>
+          {!item.recommended && blockers.length > 0 && (
+            <div className="row-blockers">{blockers.join(' · ')}</div>
+          )}
           <FlagChips flags={flags} />
         </div>
         <ChevronDown size={18} className={`chevron${open ? ' chevron-open' : ''}`} />
@@ -115,6 +131,7 @@ function RestaurantRow({ item, onEdit }: { item: RankedRestaurant; onEdit: (r: R
               <li key={r}>{r}</li>
             ))}
           </ul>
+          <p className="fine">{averageText(Boolean(restaurant.establishmentId), summary)}</p>
 
           {latest && (
             <div className="inspection">
@@ -151,12 +168,7 @@ function RestaurantRow({ item, onEdit }: { item: RankedRestaurant; onEdit: (r: R
           )}
 
           <div className="actions">
-            <a className="btn btn-secondary btn-sm" href={mapsSearchUrl(query)} target="_blank" rel="noreferrer">
-              <Map size={15} /> Open in Maps
-            </a>
-            <a className="btn btn-secondary btn-sm" href={mapsDirectionsUrl(query)} target="_blank" rel="noreferrer">
-              <Navigation size={15} /> Directions
-            </a>
+            <MapLinks query={query} name={restaurant.name} />
             {establishment && (
               <a className="btn btn-secondary btn-sm" href={establishment.url} target="_blank" rel="noreferrer">
                 <ExternalLink size={15} /> County record
@@ -166,7 +178,7 @@ function RestaurantRow({ item, onEdit }: { item: RankedRestaurant; onEdit: (r: R
               <Pencil size={15} /> Edit
             </button>
           </div>
-          {establishment && <p className="fine">{titleCase(establishment.address)}</p>}
+          {address && <p className="fine">{titleCase(address)}</p>}
         </div>
       )}
     </li>

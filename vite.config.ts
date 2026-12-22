@@ -15,8 +15,8 @@ export default defineConfig(({mode}) => {
         manifest: {
           name: 'Dean Tracker',
           short_name: 'DeanTracker',
-          theme_color: '#4ade80',
-          background_color: '#0e1412',
+          theme_color: '#000000',
+          background_color: '#000000',
           display: 'standalone',
           icons: [
             {

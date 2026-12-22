@@ -1,8 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, onSnapshot, query, setDoc, where } from 'firebase/firestore';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  query,
+  setDoc,
+  where,
+  writeBatch,
+  type Firestore,
+} from 'firebase/firestore';
 import { db } from '../firebase';
-import { DEFAULT_PREFERENCES, type PreferencesDraft } from '../restaurants';
-import type { AppUser, DiningPreferences, Restaurant } from '../../types';
+import { DEFAULT_PREFERENCES, ratingDocId, userRatings, type PreferencesDraft } from '../restaurants';
+import type { AppUser, DiningPreferences, Restaurant, RestaurantRating } from '../../types';
 
 export type RestaurantDraft = Omit<Restaurant, 'userId' | 'createdAt' | 'updatedAt'> & { createdAt?: string };
 
@@ -15,6 +26,36 @@ function compact<T extends object>(value: T): T {
   return Object.fromEntries(
     Object.entries(value).filter(([, v]) => v !== undefined && v !== null && v !== '' && !Number.isNaN(v)),
   ) as T;
+}
+
+/** The restaurant was saved, but its shared rating couldn't be updated. */
+export class RatingSyncError extends Error {}
+
+/**
+ * Mirrors the diner's personal ratings for the given county records into the
+ * shared ratings collection, based on their full list of saved restaurants.
+ */
+async function syncRatings(firestore: Firestore, uid: string, ids: (string | undefined)[], restaurants: Restaurant[]) {
+  const affected = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  if (affected.length === 0) return;
+  const desired = userRatings(restaurants);
+  const now = new Date().toISOString();
+  const batch = writeBatch(firestore);
+  for (const establishmentId of affected) {
+    const ref = doc(firestore, 'ratings', ratingDocId(establishmentId, uid));
+    const rating = desired[establishmentId];
+    if (rating) {
+      const record: RestaurantRating = { establishmentId, userId: uid, rating, updatedAt: now };
+      batch.set(ref, record);
+    } else {
+      batch.delete(ref);
+    }
+  }
+  try {
+    await batch.commit();
+  } catch (error: any) {
+    throw new RatingSyncError(error?.message ?? String(error));
+  }
 }
 
 function readJson<T>(key: string, fallback: T): T {
@@ -32,6 +73,8 @@ export function useRestaurants(user: AppUser | null) {
   const [preferences, setPreferences] = useState<PreferencesDraft>(DEFAULT_PREFERENCES);
   const [loading, setLoading] = useState(true);
   const firestore = user && !user.isDemo ? db : null;
+  const restaurantsRef = useRef(restaurants);
+  restaurantsRef.current = restaurants;
 
   useEffect(() => {
     if (!user) {
@@ -95,10 +138,15 @@ export function useRestaurants(user: AppUser | null) {
         const next = id ? list.map((r) => (r.id === id ? saved : r)) : [...list, saved];
         localStorage.setItem(restaurantsKey(user.uid), JSON.stringify(next));
         window.dispatchEvent(new Event(UPDATE_EVENT));
-      } else if (id) {
-        await setDoc(doc(firestore, 'restaurants', id), record);
       } else {
-        await addDoc(collection(firestore, 'restaurants'), record);
+        const current = restaurantsRef.current;
+        const previous = id ? current.find((r) => r.id === id) : undefined;
+        let savedId = id;
+        if (id) await setDoc(doc(firestore, 'restaurants', id), record);
+        else savedId = (await addDoc(collection(firestore, 'restaurants'), record)).id;
+        const saved = { ...record, id: savedId };
+        const next = id ? current.map((r) => (r.id === id ? saved : r)) : [...current, saved];
+        await syncRatings(firestore, user.uid, [previous?.establishmentId, record.establishmentId], next);
       }
     },
     [user, firestore],
@@ -112,7 +160,10 @@ export function useRestaurants(user: AppUser | null) {
         localStorage.setItem(restaurantsKey(user.uid), JSON.stringify(list.filter((r) => r.id !== id)));
         window.dispatchEvent(new Event(UPDATE_EVENT));
       } else {
+        const current = restaurantsRef.current;
+        const removed = current.find((r) => r.id === id);
         await deleteDoc(doc(firestore, 'restaurants', id));
+        await syncRatings(firestore, user.uid, [removed?.establishmentId], current.filter((r) => r.id !== id));
       }
     },
     [user, firestore],

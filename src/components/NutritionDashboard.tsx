@@ -7,28 +7,26 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   CartesianGrid, ReferenceLine, LineChart, Line, Legend
 } from 'recharts';
-import { Flame, Beef, Droplets, Wheat, TrendingUp, ChevronLeft, ChevronRight, UtensilsCrossed } from 'lucide-react';
+import { Flame, Beef, Droplets, Wheat, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 
+// Monochrome: macros are told apart by ink shade, not hue.
 const TSD = {
-  forest:    'var(--tsd-forest)',
-  forestMid: 'var(--tsd-forest-mid)',
-  moss:      'var(--tsd-moss)',
-  gold:      'var(--tsd-gold)',
-  goldLight: 'var(--tsd-gold-light)',
-  goldBg:    'var(--tsd-gold-bg)',
-  cream:     'var(--tsd-bg)',
-  surface:   'var(--tsd-surface)',
-  surfaceDim:'var(--tsd-surface-dim)',
-  text:      'var(--tsd-text)',
-  textDim:   'var(--tsd-text-dim)',
-  danger:    'var(--tsd-danger)',
+  ink:       'var(--text-primary)',
+  inkSecondary: 'var(--text-secondary)',
+  muted:     'var(--text-muted)',
+  subtle:    'var(--surface-subtle)',
+  hairline:  'var(--border)',
+  surface:   'var(--surface)',
+  text:      'var(--text-primary)',
+  textDim:   'var(--text-secondary)',
+  danger:    'var(--danger)',
 };
 
 const MACRO_CONFIG = [
-  { key: 'calories',  label: 'Calories',  unit: 'kcal', color: TSD.gold,      targetKey: 'targetCalories',  icon: Flame   },
-  { key: 'protein',   label: 'Protein',   unit: 'g',    color: TSD.forest,     targetKey: 'targetProtein',   icon: Beef    },
-  { key: 'fat',       label: 'Fat',       unit: 'g',    color: TSD.goldLight,  targetKey: 'targetFat',       icon: Droplets },
-  { key: 'netCarbs',  label: 'Net Carbs', unit: 'g',    color: TSD.forestMid,  targetKey: 'targetNetCarbs',  icon: Wheat   },
+  { key: 'calories',  label: 'Calories',  unit: 'kcal', color: TSD.ink,       targetKey: 'targetCalories',  icon: Flame   },
+  { key: 'protein',   label: 'Protein',   unit: 'g',    color: TSD.ink,        targetKey: 'targetProtein',   icon: Beef    },
+  { key: 'fat',       label: 'Fat',       unit: 'g',    color: TSD.inkSecondary, targetKey: 'targetFat',       icon: Droplets },
+  { key: 'netCarbs',  label: 'Net Carbs', unit: 'g',    color: TSD.muted,      targetKey: 'targetNetCarbs',  icon: Wheat   },
 ] as const;
 
 const SEED_FOOD_LOGS = (userId: string, weekStart: Date): DailyFoodLog[] =>
@@ -120,49 +118,37 @@ export default function NutritionDashboard({ user, plan }: { user: any, plan: an
 
   const tooltipStyle = {
     borderRadius: '12px',
-    border: `1px solid ${TSD.surfaceDim}`,
-    backgroundColor: 'var(--tsd-surface-2)',
-    boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
+    border: `1px solid ${TSD.hairline}`,
+    backgroundColor: 'var(--surface-elevated)',
+    boxShadow: 'var(--shadow-elevated-value)',
     fontSize: '12px',
-    color: 'var(--tsd-text)',
+    color: 'var(--text-primary)',
   };
 
   return (
     <div className="flex flex-col gap-6">
       {/* ── Header ─────────────────────────────────────────────── */}
-      <div
-        className="rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden"
-        style={{ background: 'var(--tsd-forest-mid)' }}
-      >
-        <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full blur-3xl pointer-events-none"
-          style={{ background: 'rgba(246,201,14,0.15)' }} />
-
-        <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-1">
-            <UtensilsCrossed className="w-4 h-4" style={{ color: TSD.gold }} />
-            <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: TSD.gold }}>
-              Nutrition Analytics
-            </span>
-          </div>
-          <h2 className="tsd-serif text-2xl font-bold text-[var(--tsd-text)]">Macro Performance</h2>
-          <p className="text-xs font-medium mt-1 text-[var(--tsd-moss)]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-[30px] leading-tight font-semibold text-ink">Macro Performance</h2>
+          <p className="text-sm mt-1 text-ink-secondary">
             Weekly breakdown vs targets
           </p>
         </div>
 
         {/* Week nav */}
-        <div className="flex items-center gap-3 relative z-10 shrink-0 bg-[var(--tsd-bg)] p-1 rounded-xl">
+        <div className="flex items-center gap-1 shrink-0 bg-surface-subtle border border-hairline p-1 rounded-xl">
           <button
             onClick={() => setWeekOffset(v => v - 1)}
-            className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-[var(--tsd-surface-dim)] text-[var(--tsd-text-dim)] hover:text-[var(--tsd-text)]"
+            className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-surface-hover text-ink-secondary hover:text-ink"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs font-bold min-w-[130px] text-center text-[var(--tsd-text)]">{weekLabel}</span>
+          <span className="text-xs font-semibold min-w-[130px] text-center text-ink">{weekLabel}</span>
           <button
             onClick={() => setWeekOffset(v => Math.min(v + 1, 0))}
             disabled={weekOffset === 0}
-            className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors disabled:opacity-30 hover:bg-[var(--tsd-surface-dim)] text-[var(--tsd-text-dim)] hover:text-[var(--tsd-text)]"
+            className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors disabled:opacity-30 hover:bg-surface-hover text-ink-secondary hover:text-ink"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -182,10 +168,10 @@ export default function NutritionDashboard({ user, plan }: { user: any, plan: an
             <div key={key} className="metric-card">
               {/* Label + icon */}
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: TSD.textDim }}>
+                <span className="text-xs font-semibold" style={{ color: TSD.textDim }}>
                   {label}
                 </span>
-                <div className="p-1.5 rounded-lg border border-[var(--tsd-surface-dim)]" style={{ background: 'var(--tsd-bg)' }}>
+                <div className="p-1.5 rounded-lg border border-hairline" style={{ background: 'var(--bg)' }}>
                   <Icon className="h-4 w-4" style={{ color }} />
                 </div>
               </div>
@@ -193,19 +179,19 @@ export default function NutritionDashboard({ user, plan }: { user: any, plan: an
               {/* Value */}
               <div className="mt-1">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="tsd-serif text-3xl font-bold" style={{ color: TSD.text }}>
+                  <span className="text-3xl font-semibold" style={{ color: TSD.text }}>
                     {avg || '—'}
                   </span>
-                  <span className="text-[10px] font-bold uppercase" style={{ color: TSD.textDim }}>{unit}</span>
+                  <span className="text-xs font-semibold" style={{ color: TSD.textDim }}>{unit}</span>
                 </div>
                 {target && (
-                  <div className="text-[9px] mt-1 flex flex-wrap items-center gap-1.5 font-bold uppercase tracking-widest" style={{ color: TSD.textDim }}>
+                  <div className="text-xs mt-1 flex flex-wrap items-center gap-1.5 font-semibold" style={{ color: TSD.textDim }}>
                     Tgt:
                     <span style={{ color: TSD.text }}>
                       {target} {unit}
                     </span>
                     {variance !== null && (
-                      <span className="bg-[var(--tsd-surface-dim)] px-1 py-0.5 rounded text-[var(--tsd-text)]">
+                      <span className="text-ink tabular-nums">
                         {variance > 0 ? '+' : ''}{variance}%
                       </span>
                     )}
@@ -231,24 +217,24 @@ export default function NutritionDashboard({ user, plan }: { user: any, plan: an
         {/* Calorie bar chart */}
         <div className="metric-card">
           <div className="flex items-center gap-2 mb-4">
-            <Flame className="w-4 h-4" style={{ color: TSD.gold }} />
-            <h3 className="text-xs font-bold uppercase tracking-widest" style={{ color: TSD.textDim }}>
+            <Flame className="w-4 h-4" style={{ color: TSD.muted }} />
+            <h3 className="text-xs font-semibold" style={{ color: TSD.textDim }}>
               Daily Calories
             </h3>
           </div>
           <div className="h-56 w-full -ml-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={TSD.surfaceDim} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={TSD.hairline} />
                 <XAxis dataKey="name" axisLine={false} tickLine={false}
-                  tick={{ fontSize: 10, fill: TSD.textDim, fontWeight: 600 }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: TSD.textDim }} width={40} />
-                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.05)' }} contentStyle={tooltipStyle} />
-                <Bar name="Calories" dataKey="Calories" fill={TSD.gold} radius={[4, 4, 0, 0]} barSize={20} />
+                  tick={{ fontSize: 12, fill: TSD.textDim, fontWeight: 500 }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: TSD.textDim }} width={40} />
+                <Tooltip cursor={{ fill: 'var(--surface-subtle)' }} contentStyle={tooltipStyle} />
+                <Bar name="Calories" dataKey="Calories" fill={TSD.ink} radius={[4, 4, 0, 0]} barSize={20} />
                 {plan.targetCalories && (
                   <ReferenceLine
                     y={plan.targetCalories}
-                    stroke={TSD.goldLight}
+                    stroke={TSD.inkSecondary}
                     strokeDasharray="4 4"
                     strokeWidth={2}
                   />
@@ -261,24 +247,24 @@ export default function NutritionDashboard({ user, plan }: { user: any, plan: an
         {/* Macro trend chart */}
         <div className="metric-card">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-4 h-4" style={{ color: TSD.forest }} />
-            <h3 className="text-xs font-bold uppercase tracking-widest" style={{ color: TSD.textDim }}>
+            <TrendingUp className="w-4 h-4" style={{ color: TSD.muted }} />
+            <h3 className="text-xs font-semibold" style={{ color: TSD.textDim }}>
               Macro Trend
             </h3>
           </div>
           <div className="h-56 w-full -ml-4">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={TSD.surfaceDim} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={TSD.hairline} />
                 <XAxis dataKey="name" axisLine={false} tickLine={false}
-                  tick={{ fontSize: 10, fill: TSD.textDim, fontWeight: 600 }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: TSD.textDim }} width={40} />
+                  tick={{ fontSize: 12, fill: TSD.textDim, fontWeight: 500 }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: TSD.textDim }} width={40} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend verticalAlign="top" align="right" iconType="circle"
-                  wrapperStyle={{ fontSize: '10px', fontWeight: 600, paddingBottom: '10px', color: TSD.textDim }} />
-                <Line name="Protein"   type="monotone" dataKey="Protein"   stroke={TSD.forest}    strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-                <Line name="Fat"       type="monotone" dataKey="Fat"       stroke={TSD.gold}      strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-                <Line name="Net Carbs" type="monotone" dataKey="Net Carbs" stroke={TSD.goldLight} strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                  wrapperStyle={{ fontSize: '12px', fontWeight: 600, paddingBottom: '10px', color: TSD.textDim }} />
+                <Line name="Protein"   type="monotone" dataKey="Protein"   stroke={TSD.ink}    strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                <Line name="Fat"       type="monotone" dataKey="Fat"       stroke={TSD.inkSecondary} strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                <Line name="Net Carbs" type="monotone" dataKey="Net Carbs" stroke={TSD.muted} strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -287,7 +273,7 @@ export default function NutritionDashboard({ user, plan }: { user: any, plan: an
 
       {/* ── Day-by-Day Summary ─────────────────────────────────── */}
       <div className="metric-card mb-4">
-        <h3 className="text-xs font-bold uppercase tracking-widest mb-4" style={{ color: TSD.textDim }}>
+        <h3 className="text-xs font-semibold mb-4" style={{ color: TSD.textDim }}>
           Daily Log Summary
         </h3>
         <div className="flex justify-between gap-1 overflow-x-auto pb-2">
@@ -303,25 +289,25 @@ export default function NutritionDashboard({ user, plan }: { user: any, plan: an
 
             return (
               <div key={i} className="flex flex-col gap-1 items-center min-w-[45px]">
-                <span className="text-[9px] font-bold uppercase" style={{ color: TSD.textDim }}>
+                <span className="text-xs font-semibold" style={{ color: TSD.textDim }}>
                   {format(day, 'EEE')}
                 </span>
                 <div
                   className="w-full rounded-lg py-2 flex flex-col items-center border"
                   style={{
-                    background: isEmpty ? 'var(--tsd-bg)' : isOver ? 'rgba(248,113,113,0.1)' : 'var(--tsd-surface)',
-                    borderColor: isEmpty ? 'var(--tsd-surface-dim)' : isOver ? 'rgba(248,113,113,0.3)' : 'var(--tsd-surface-dim)'
+                    background: isEmpty ? 'transparent' : 'var(--surface-subtle)',
+                    borderColor: 'var(--border)'
                   }}
                 >
-                  <span className="text-[10px] font-bold" style={{ color: isOver ? 'var(--tsd-danger)' : 'var(--tsd-text)' }}>
+                  <span className="text-xs font-semibold" style={{ color: isOver ? 'var(--danger)' : 'var(--text-primary)' }}>
                     {cal || '—'}
                   </span>
                 </div>
                 {cal > 0 && (
-                  <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: TSD.surfaceDim }}>
+                  <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: TSD.subtle }}>
                     <div
                       className="h-full rounded-full transition-all"
-                      style={{ width: `${pct}%`, background: isOver ? 'var(--tsd-danger)' : TSD.gold }}
+                      style={{ width: `${pct}%`, background: isOver ? 'var(--danger)' : TSD.ink }}
                     />
                   </div>
                 )}

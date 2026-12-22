@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   collection,
   doc,
@@ -11,11 +11,21 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
+import { linkedIdsMissingHistory, needsHistoryBackfill } from '../backfill';
 import { db } from '../firebase';
+import { isLikelyRestaurant } from '../inspectionParser';
 import { weekCutoff } from '../restaurants';
 import type { AppUser, InspectedEstablishment, InspectionSnapshot, InspectionSyncStatus } from '../../types';
 
 const DEMO_URL = `${import.meta.env.BASE_URL}demo/springfield-inspections.json`;
+
+// Re-check the stored guess so rule changes apply to records imported earlier.
+const withRestaurantGuess = (e: InspectedEstablishment): InspectedEstablishment => ({
+  ...e,
+  likelyRestaurant: isLikelyRestaurant(e.name),
+});
+
+const SEARCH_RESULTS = 10;
 
 function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -32,11 +42,13 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
   const [status, setStatus] = useState<InspectionSyncStatus | null>(null);
   const [weekly, setWeekly] = useState<Record<string, InspectedEstablishment>>({});
   const [linked, setLinked] = useState<Record<string, InspectedEstablishment>>({});
+  const [linkedReady, setLinkedReady] = useState(true);
   const [demo, setDemo] = useState<InspectionSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const firestore = user && !user.isDemo ? db : null;
   const linkedKey = [...new Set(linkedIds)].sort().join(',');
+  const requestedBackfill = useRef(new Set<string>());
 
   // Demo snapshot
   useEffect(() => {
@@ -100,44 +112,58 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
   useEffect(() => {
     if (!firestore || !linkedKey) {
       setLinked({});
+      setLinkedReady(true);
       return;
     }
+    setLinkedReady(false);
     const groups = chunk(linkedKey.split(','), 30);
     const results: Record<string, InspectedEstablishment>[] = groups.map(() => ({}));
+    const seen = groups.map(() => false);
+    let remaining = groups.length;
     const unsubs = groups.map((ids, i) =>
       onSnapshot(query(collection(firestore, 'establishments'), where(documentId(), 'in', ids)), (snap) => {
         results[i] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as InspectedEstablishment]));
         setLinked(Object.assign({}, ...results));
+        if (!seen[i]) {
+          seen[i] = true;
+          remaining -= 1;
+          if (remaining === 0) setLinkedReady(true);
+        }
       }),
     );
     return () => unsubs.forEach((u) => u());
   }, [firestore, linkedKey]);
 
-  const establishments = useMemo<Record<string, InspectedEstablishment>>(
-    () => (firestore ? { ...weekly, ...linked } : demo?.establishments ?? {}),
-    [firestore, weekly, linked, demo],
-  );
+  const establishments = useMemo<Record<string, InspectedEstablishment>>(() => {
+    const records = firestore ? { ...weekly, ...linked } : demo?.establishments ?? {};
+    return Object.fromEntries(Object.entries(records).map(([id, e]) => [id, withRestaurantGuess(e)]));
+  }, [firestore, weekly, linked, demo]);
   const syncStatus = firestore ? status : demo?.status ?? null;
 
-  /** Prefix search over county records by name. */
+  /** Prefix search over county records by name, leaving out non-restaurant permits. */
   const search = useCallback(
     async (text: string): Promise<InspectedEstablishment[]> => {
       const term = text.trim().toLowerCase();
       if (term.length < 2) return [];
       if (!firestore) {
         return Object.values(demo?.establishments ?? {})
-          .filter((e) => e.nameLower.includes(term))
-          .slice(0, 10);
+          .filter((e) => e.nameLower.includes(term) && isLikelyRestaurant(e.name))
+          .slice(0, SEARCH_RESULTS)
+          .map(withRestaurantGuess);
       }
       const snap = await getDocs(
         query(
           collection(firestore, 'establishments'),
           where('nameLower', '>=', term),
           where('nameLower', '<=', `${term}\uf8ff`),
-          limit(10),
+          // Over-fetch so filtered-out permits don't crowd out restaurants.
+          limit(SEARCH_RESULTS * 3),
         ),
       );
-      return snap.docs.map((d) => d.data() as InspectedEstablishment);
+      return snap.docs
+        .map((d) => withRestaurantGuess(d.data() as InspectedEstablishment))
+        .filter((e) => e.likelyRestaurant)
+        .slice(0, SEARCH_RESULTS);
     },
     [firestore, demo],
   );
@@ -145,7 +171,7 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
   /** Asks the next scheduled import to load a county record's full history. */
   const requestBackfill = useCallback(
     async (establishmentId: string) => {
-      if (!firestore || !user || establishments[establishmentId]?.inspections.length) return;
+      if (!firestore || !user || !needsHistoryBackfill(establishments[establishmentId])) return;
       await setDoc(doc(firestore, 'backfillRequests', establishmentId), {
         requestedBy: user.uid,
         requestedAt: new Date().toISOString(),
@@ -153,6 +179,20 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
     },
     [firestore, user, establishments],
   );
+
+  // Saved restaurants whose last inspection is older than the 7-day feed never
+  // land in Firestore until we ask for their history page. Request that as soon
+  // as the linked records have loaded, including restaurants saved earlier.
+  useEffect(() => {
+    if (!firestore || !user || !linkedReady || !linkedKey) return;
+    for (const id of linkedIdsMissingHistory(linkedKey.split(','), establishments)) {
+      if (requestedBackfill.current.has(id)) continue;
+      requestedBackfill.current.add(id);
+      void requestBackfill(id).catch(() => {
+        requestedBackfill.current.delete(id);
+      });
+    }
+  }, [firestore, user, linkedReady, linkedKey, establishments, requestBackfill]);
 
   return { establishments, status: syncStatus, loading, error, search, requestBackfill };
 }
