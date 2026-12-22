@@ -307,19 +307,19 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
     <div className="flex flex-col h-full gap-5">
       
       {/* Header & Date Selector */}
-      <div className="flex items-center justify-between pb-2 border-b border-[var(--tsd-surface-dim)]">
+      <div className="flex items-center justify-between pb-2 border-b border-hairline">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[rgba(74,222,128,0.1)] border border-[rgba(74,222,128,0.3)]">
-            <Dumbbell className="w-5 h-5 text-[var(--tsd-forest)]" />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-surface-subtle border border-hairline-strong">
+            <Dumbbell className="w-5 h-5 text-ink" />
           </div>
           <div>
-            <h2 className="tsd-serif text-lg font-semibold leading-tight">Training Log</h2>
+            <h2 className="text-lg font-semibold leading-tight">Training Log</h2>
             <div className="flex items-center gap-1">
               <input
                 type="date"
                 value={date}
                 onChange={e => setDate(e.target.value)}
-                className="text-[10px] uppercase font-bold tracking-widest text-[var(--tsd-text-dim)] bg-transparent outline-none m-0 p-0"
+                className="text-xs font-semibold text-ink-secondary bg-transparent outline-none m-0 p-0"
               />
             </div>
           </div>
@@ -327,21 +327,21 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
       </div>
 
       {loading ? (
-        <div className="text-center p-10 text-[var(--tsd-text-dim)] text-sm">Loading session...</div>
+        <div className="text-center p-10 text-ink-secondary text-sm">Loading session...</div>
       ) : !session ? (
         <div className="tsd-card p-10 flex flex-col items-center justify-center text-center gap-4 my-auto">
-          <div className="w-16 h-16 rounded-full bg-[var(--tsd-surface-dim)] flex items-center justify-center mb-2">
-            <Dumbbell className="w-8 h-8 text-[var(--tsd-text-dim)]" />
+          <div className="w-16 h-16 rounded-full bg-surface-subtle flex items-center justify-center mb-2">
+            <Dumbbell className="w-8 h-8 text-ink-secondary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-[var(--tsd-text)]">No session logged</h3>
-            <p className="text-sm text-[var(--tsd-text-dim)]">Create a new log for {format(parseISO(date), 'MMM do')}.</p>
+            <h3 className="text-lg font-semibold text-ink">No session logged</h3>
+            <p className="text-sm text-ink-secondary">Create a new log for {format(parseISO(date), 'MMM do')}.</p>
           </div>
           <div className="flex flex-col w-full gap-3 mt-4">
             <select
               value={templateName}
               onChange={e => setTemplateName(e.target.value)}
-              className="h-12 px-4 text-sm rounded-xl font-bold bg-[var(--tsd-bg)] border-2 border-[var(--tsd-surface-dim)] focus:border-[var(--tsd-forest)] outline-none"
+              className="h-12 px-4 text-sm rounded-xl font-semibold bg-field border border-hairline-strong focus:border-ink-muted outline-none"
             >
               <option value="Upper Body">Upper Body</option>
               <option value="Lower Body">Lower Body</option>
@@ -350,7 +350,7 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
               <option value="Pull">Pull</option>
               <option value="Legs">Legs</option>
             </select>
-            <Button onClick={handleCreateSession} className="h-12 text-sm font-bold tracking-widest uppercase bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)] hover:bg-[var(--tsd-forest-mid)] rounded-xl">
+            <Button onClick={handleCreateSession} className="h-12 text-sm font-semibold rounded-xl">
               Start Workout
             </Button>
           </div>
@@ -359,12 +359,12 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
         <div className="flex flex-col gap-6 pb-24">
           
           <div className="flex flex-col gap-2">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--tsd-text-dim)] ml-1">Session Name</label>
+            <label className="text-xs font-semibold text-ink-secondary ml-1">Session Name</label>
             <input
               type="text"
               value={templateName}
               onChange={e => setTemplateName(e.target.value)}
-              className="w-full h-12 px-4 text-base font-bold bg-[var(--tsd-surface-2)] border-2 border-[var(--tsd-surface-dim)] rounded-xl focus:outline-none focus:border-[var(--tsd-forest)] transition-colors"
+              className="w-full h-12 px-4 text-base font-semibold bg-field border border-hairline-strong rounded-xl focus:outline-none focus:border-ink-muted transition-colors"
             />
           </div>
 
@@ -385,12 +385,12 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
                       onChange={e => {
                         (sets as any[]).forEach(s => handleUpdateSet(s._originalIndex, 'exerciseName', e.target.value));
                       }}
-                      className="font-black text-lg bg-transparent focus:outline-none border-b-2 border-transparent focus:border-[var(--tsd-forest)] px-1 w-full text-[var(--tsd-text)]"
+                      className="font-semibold text-lg bg-transparent focus:outline-none border-b-2 border-transparent focus:border-ink-muted px-1 w-full text-ink"
                     />
                     <button
                       onClick={() => handleGenerateWarmups(exName)}
                       title="Generate DTT 3-tier warm-up"
-                      className="shrink-0 ml-2 flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg bg-[rgba(246,201,14,0.12)] text-[var(--tsd-gold)] border border-[rgba(246,201,14,0.3)] hover:bg-[rgba(246,201,14,0.22)] transition-colors"
+                      className="shrink-0 ml-2 flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium text-ink border border-hairline-strong hover:bg-surface-subtle transition-colors"
                     >
                       <Flame className="w-3 h-3" /> DTT Warm-Up
                     </button>
@@ -402,64 +402,62 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
                       const isWU = !!set.isWarmup;
                       const isLazySet = !isWU && set.rir >= 4 && set.rir !== undefined;
                       return (
-                        <div key={set._originalIndex} className={`metric-card border-2 ${
-                          isWU
-                            ? 'border-[rgba(246,201,14,0.4)] bg-[rgba(246,201,14,0.05)]'
-                            : 'border-[var(--tsd-surface-dim)] bg-[var(--tsd-surface-2)]'
+                        <div key={set._originalIndex} className={`metric-card ${
+                          isWU ? 'bg-surface-subtle' : ''
                         }`}>
                           <div className="flex justify-between items-center mb-2">
                             <div className="flex items-center gap-2">
                               {isWU ? (
-                                <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-[rgba(246,201,14,0.2)] text-[var(--tsd-gold)] border border-[rgba(246,201,14,0.4)]">
-                                  WU · High RIR Zone
+                                <span className="text-[13px] text-ink-secondary">
+                                  Warm-up · High RIR zone
                                 </span>
                               ) : (
-                                <span className="font-bold uppercase text-[10px] text-[var(--tsd-text-dim)] tracking-widest">
+                                <span className="font-semibold text-xs text-ink-secondary">
                                   Set {(sets as any[]).filter(s => !s.isWarmup).indexOf(set) + 1}
                                 </span>
                               )}
                               {isLazySet && (
-                                <span className="text-[9px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">⚠ RIR too high</span>
+                                <span className="text-[13px] text-warning">· RIR too high</span>
                               )}
                             </div>
-                            <button onClick={() => handleRemoveSet(set._originalIndex)} className="text-[var(--tsd-danger)] p-2 -mr-2 bg-[rgba(248,113,113,0.1)] rounded-lg">
+                            <button onClick={() => handleRemoveSet(set._originalIndex)} aria-label="Remove set" className="text-ink-muted hover:text-danger w-9 h-9 -mr-2 flex items-center justify-center rounded-full hover:bg-surface-subtle transition-colors">
                                <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                           
                           <div className="flex gap-3 mb-2">
                              <div className="flex-1 flex flex-col gap-1.5">
-                                <label className="text-[9px] font-bold uppercase tracking-widest text-[var(--tsd-text)] text-center">Lbs</label>
+                                <label className="text-xs text-ink-muted text-center">Lbs</label>
                                 <input 
                                   type="number" 
                                   inputMode="decimal"
-                                  className="gym-input bg-[var(--tsd-bg)] border-[var(--tsd-surface-dim)]" 
+                                  className="gym-input" 
                                   value={set.weight || ''} 
                                   onChange={e => handleUpdateSet(set._originalIndex, 'weight', Number(e.target.value))} 
                                 />
                              </div>
                              <div className="flex-1 flex flex-col gap-1.5">
-                                <label className="text-[9px] font-bold uppercase tracking-widest text-[var(--tsd-text)] text-center">Reps</label>
+                                <label className="text-xs text-ink-muted text-center">Reps</label>
                                 <input 
                                   type="number" 
                                   inputMode="decimal"
-                                  className="gym-input bg-[var(--tsd-bg)] border-[var(--tsd-surface-dim)]" 
+                                  className="gym-input" 
                                   value={set.reps || ''} 
                                   onChange={e => handleUpdateSet(set._originalIndex, 'reps', Number(e.target.value))} 
                                 />
                              </div>
                           </div>
 
-                          <div className="flex flex-col gap-1.5 mt-1 border-t border-[var(--tsd-surface-dim)] pt-3">
+                          <div className="flex flex-col gap-1.5 mt-1 border-t border-hairline pt-3">
                             {isWU ? (
                               // Warm-up: show RIR 6-8+ picker
                               <>
-                                <label className="text-[9px] font-bold uppercase tracking-widest text-[var(--tsd-gold)] text-center">RIR — Warm-Up (keep 6–8+)</label>
+                                <label className="text-xs text-ink-muted text-center">RIR — Warm-Up (keep 6–8+)</label>
                                 <div className="flex gap-2 items-center justify-between">
                                   {[6, 7, 8].map(rir => (
                                     <button
                                       key={rir}
-                                      className={`rir-btn flex-1 ${set.rir === rir ? 'bg-[var(--tsd-gold)] border-[var(--tsd-gold)] text-[#0e1412]' : ''}`}
+                                      className={`rir-btn flex-1 ${set.rir === rir ? 'selected' : ''}`}
                                       onClick={() => handleUpdateSet(set._originalIndex, 'rir', rir)}
                                     >
                                       {rir}
@@ -468,7 +466,7 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
                                   <input
                                     type="number"
                                     inputMode="decimal"
-                                    className="rir-btn w-12 text-center bg-[var(--tsd-bg)] text-sm font-bold"
+                                    className="rir-btn w-12 text-center bg-field text-sm"
                                     placeholder="9+"
                                     value={set.rir > 8 ? set.rir : ''}
                                     onChange={e => handleUpdateSet(set._originalIndex, 'rir', Number(e.target.value))}
@@ -478,8 +476,8 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
                             ) : (
                               // Working set: 0-4 RIR + lazy warning
                               <>
-                                <label className={`text-[9px] font-bold uppercase tracking-widest text-center ${
-                                  isLazySet ? 'text-amber-500' : 'text-[var(--tsd-text)]'
+                                <label className={`text-xs text-center ${
+                                  isLazySet ? 'text-warning' : 'text-ink-muted'
                                 }`}>RIR {isLazySet ? '⚠ Target 0–1 RIR' : '(Reps in Reserve)'}</label>
                                 <div className="flex gap-2 items-center justify-between">
                                   {[0, 1, 2, 3, 4].map(rir => (
@@ -494,7 +492,7 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
                                   <input
                                     type="number"
                                     inputMode="decimal"
-                                    className="rir-btn w-12 text-center bg-[var(--tsd-bg)] text-sm font-bold"
+                                    className="rir-btn w-12 text-center bg-field text-sm"
                                     placeholder="+"
                                     value={set.rir > 4 ? set.rir : ''}
                                     onChange={e => handleUpdateSet(set._originalIndex, 'rir', Number(e.target.value))}
@@ -510,9 +508,9 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
                   
                   {/* DTT: Double Progression Ready Banner */}
                   {progressionReady[exName] && (
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[rgba(74,222,128,0.12)] border border-[var(--tsd-forest)]">
-                      <ArrowUp className="w-4 h-4 text-[var(--tsd-forest)] shrink-0" />
-                      <span className="text-xs font-bold text-[var(--tsd-forest)]">
+                    <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-surface-subtle border border-hairline">
+                      <ArrowUp className="w-4 h-4 text-success shrink-0" />
+                      <span className="text-[13px] font-medium text-ink">
                         Progression Due — Add 2.5–5 lbs next session
                       </span>
                     </div>
@@ -521,7 +519,7 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
                   <Button
                     variant="outline"
                     onClick={() => handleAddSet(exName)}
-                    className="w-full border-dashed border-2 text-[var(--tsd-text-dim)] border-[var(--tsd-surface-dim)] hover:text-[var(--tsd-forest)] hover:border-[var(--tsd-forest)] hover:bg-[rgba(74,222,128,0.05)] h-12 rounded-xl text-xs font-bold uppercase tracking-widest mt-1"
+                    className="w-full border-dashed border-hairline-strong text-ink-secondary hover:text-ink hover:bg-surface-subtle h-12 rounded-xl text-sm font-medium mt-1"
                   >
                     <Plus className="w-4 h-4 mr-2" /> Add Set
                   </Button>
@@ -532,21 +530,18 @@ export default function WorkoutLogger({ user, plan }: { user: any, plan: any }) 
             <Button
               variant="outline"
               onClick={() => handleAddSet('New Exercise')}
-              className="w-full border-dashed border-2 text-[var(--tsd-text-dim)] border-[var(--tsd-surface-dim)] hover:text-[var(--tsd-forest)] hover:border-[var(--tsd-forest)] hover:bg-[rgba(74,222,128,0.05)] h-14 rounded-xl text-xs font-bold uppercase tracking-widest mt-4"
+              className="w-full border-dashed border-hairline-strong text-ink-secondary hover:text-ink hover:bg-surface-subtle h-14 rounded-xl text-sm font-medium mt-4"
             >
               <Plus className="w-4 h-4 mr-2" /> Add New Exercise
             </Button>
           </div>
 
           {/* Floating Save Button */}
-          <div className="fixed bottom-[calc(var(--nav-height)+env(safe-area-inset-bottom)+1rem)] right-4 z-30">
+          <div className="fixed bottom-[calc(var(--nav-height)+var(--nav-inset)+env(safe-area-inset-bottom)+12px)] right-4 z-30">
             <Button
               onClick={handleSave}
-              className="shadow-xl rounded-full h-14 px-8 font-bold tracking-wide uppercase text-xs flex items-center gap-2 transition-all hover:scale-105"
-              style={{
-                background: saved ? 'var(--tsd-forest-mid)' : 'var(--tsd-gold)',
-                color: saved ? 'var(--tsd-forest-mid-text)' : '#0e1412'
-              }}
+              size="lg"
+              className="shadow-elevated rounded-full h-12 px-6 gap-2"
             >
               {saved ? <><CheckCircle2 className="w-4 h-4" /> Saved</> : <><Save className="w-4 h-4" /> Save Workout</>}
             </Button>
