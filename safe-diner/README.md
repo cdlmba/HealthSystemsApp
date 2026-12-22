@@ -93,7 +93,7 @@ Run it locally with `FIREBASE_SERVICE_ACCOUNT='<json>' npm run inspections:sync 
 
 ## Design
 
-All colors, type, radii, and spacing come from `src/styles/tokens.css`. The current values are placeholders until the TSD CRM design system is ported.
+Safe Diner uses the TSD CRM monochrome matte design system. All colors, type, radii, and spacing come from `src/styles/tokens.css`, and light and dark follow the system setting. [`DESIGN.md`](../DESIGN.md) at the repo root covers the rules and component patterns.
 
 ## Ratings
 

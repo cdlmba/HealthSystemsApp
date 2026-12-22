@@ -154,7 +154,7 @@ export default function App() {
             aria-current={tab === value ? 'page' : undefined}
             onClick={() => setTab(value)}
           >
-            <Icon size={22} strokeWidth={tab === value ? 2.3 : 1.8} />
+            <Icon size={20} strokeWidth={tab === value ? 2.25 : 1.75} />
             {label}
           </button>
         ))}
