@@ -212,18 +212,32 @@ export function mergeInspections(...lists: InspectionRecord[][]): InspectionReco
   return sortInspections([...byKey.values()]);
 }
 
-// County permits cover more than restaurants. The feed has no establishment
-// type, so this name-based guess hides obvious non-restaurants by default.
-const NON_RESTAURANT_RE = new RegExp(
-  [
-    'school', 'elementary', 'academy', 'daycare', 'day care', 'child care', 'childcare', 'preschool',
-    'church', 'hospital', 'nursing', 'senior living', 'assisted living', 'rehab', 'jail', 'correctional',
-    'gas', 'fuel', 'kwik', 'quik', "casey'?s", 'conoco', 'phillips 66', 'break time', 'eagle stop',
-    'travel center', 'truck stop', 'dollar general', 'walgreens', 'cvs', 'walmart', 'aldi', 'hy-vee',
-    'price cutter', 'grocery', 'supermarket', 'vending', 'concession',
-  ].map((word) => `\\b${word}\\b`).join('|'),
-  'i',
-);
+// County permits cover more than restaurants: schools, gas stations, grocery
+// stores, hospitals, and other food permits. The county data has no
+// establishment type, so this guesses from the name. Terms are regex fragments
+// matched as whole words.
+const NON_RESTAURANT_TERMS = [
+  // Schools and child care
+  'school', 'elementary', 'academy', 'university', 'college', 'daycare', 'day care', 'child care', 'childcare',
+  'preschool', 'early learning',
+  // Health care and institutions
+  'hospital', 'medical center', 'health system', 'behavioral health', 'coxhealth', 'cox (?:north|south|medical)',
+  'mercy (?:springfield|hospital|clinic)', 'nursing', 'senior living', 'assisted living', 'retirement', 'rehab',
+  'jail', 'correctional', 'detention',
+  // Churches, charities, and shelters
+  'church', 'salvation army', 'food pantry', 'soup kitchen', 'shelter', 'ymca', 'boys (?:&|and) girls club',
+  // Gas stations and convenience stores
+  'gas', 'fuel', 'kwik', 'quik', "casey'?s", 'conoco', 'phillips 66', 'break time', 'eagle stop', 'maverik',
+  'quiktrip', 'kum (?:&|and) go', 'murphy usa', "love'?s travel", 'pilot travel', 'flying j', 'circle k', '7-eleven',
+  'travel cent(?:er|re)', 'truck stop', 'convenience', 'mart',
+  // Grocery and retail
+  'dollar general', 'family dollar', 'dollar tree', 'walgreens', 'cvs', 'wal-?mart', 'target', "sam'?s club",
+  'costco', 'aldi', 'hy-vee', 'price cutter', 'dillons', 'kroger', 'save a lot', 'grocery', 'supermarket',
+  'pharmacy',
+  // Other food permits
+  'vending', 'concession', 'commissary', 'wholesale', 'distribution',
+];
+const NON_RESTAURANT_RE = new RegExp(`\\b(?:${NON_RESTAURANT_TERMS.join('|')})\\b`, 'i');
 
 export function isLikelyRestaurant(name: string): boolean {
   return !NON_RESTAURANT_RE.test(name);
