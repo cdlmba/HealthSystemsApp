@@ -230,12 +230,12 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
 
         {/* Eating Window Countdown */}
         {eatingWindowCountdown && (
-          <div className="flex items-center justify-between p-3 rounded-xl border-2 border-[var(--tsd-gold)] bg-[var(--tsd-gold-bg)]">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--tsd-gold)] flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--tsd-gold)] animate-pulse" />
+          <div className="flex items-center justify-between p-3 rounded-xl border-2 border-[var(--text-primary)] bg-[var(--surface-subtle)]">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-primary)] flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-primary)] animate-pulse" />
               Eating Window
             </span>
-            <span className="text-sm font-black text-[#795900]">{eatingWindowCountdown}</span>
+            <span className="text-sm font-semibold text-[var(--text-primary)]">{eatingWindowCountdown}</span>
           </div>
         )}
 
@@ -243,22 +243,22 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => setQuickLogMode('morning')}
-            className="flex items-center justify-center gap-2 h-10 rounded-xl bg-[var(--tsd-surface-dim)] hover:bg-[rgba(74,222,128,0.1)] hover:border-[var(--tsd-forest)] border-2 border-transparent transition-all text-xs font-bold text-[var(--tsd-text)]"
+            className="flex items-center justify-center gap-2 h-10 rounded-xl bg-[var(--border)] hover:bg-[var(--surface-subtle)] hover:border-[var(--cta-bg)] border-2 border-transparent transition-all text-xs font-bold text-[var(--text-primary)]"
           >
-            <Sun className="w-3.5 h-3.5 text-[var(--tsd-gold)]" />
+            <Sun className="w-3.5 h-3.5 text-[var(--text-primary)]" />
             Morning Log
           </button>
           <button
             onClick={() => setQuickLogMode('evening')}
-            className="flex items-center justify-center gap-2 h-10 rounded-xl bg-[var(--tsd-surface-dim)] hover:bg-[rgba(74,222,128,0.1)] hover:border-[var(--tsd-forest)] border-2 border-transparent transition-all text-xs font-bold text-[var(--tsd-text)]"
+            className="flex items-center justify-center gap-2 h-10 rounded-xl bg-[var(--border)] hover:bg-[var(--surface-subtle)] hover:border-[var(--cta-bg)] border-2 border-transparent transition-all text-xs font-bold text-[var(--text-primary)]"
           >
-            <Moon className="w-3.5 h-3.5 text-[var(--tsd-moss)]" />
+            <Moon className="w-3.5 h-3.5 text-[var(--text-muted)]" />
             Evening Log
           </button>
         </div>
         
         {/* Date Strip */}
-        <div className="flex items-center justify-between overflow-x-auto pb-2 -mx-4 px-4 sticky top-0 z-20 bg-[var(--tsd-bg)] border-b border-[var(--tsd-surface-dim)] pt-2">
+        <div className="flex items-center justify-between overflow-x-auto pb-2 -mx-4 px-4 sticky top-0 z-20 bg-[var(--bg)] border-b border-[var(--border)] pt-2">
           {days.map((day) => (
             <button
               key={day.toISOString()}
@@ -266,16 +266,16 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
               className={`day-chip ${isSameDay(day, new Date()) ? 'today-chip' : ''} ${isSameDay(day, selectedDate) ? 'selected-chip' : ''}`}
             >
               <span className="uppercase text-[9px]">{format(day, 'EEE')}</span>
-              <span className="text-sm font-black">{format(day, 'd')}</span>
+              <span className="text-sm font-semibold">{format(day, 'd')}</span>
             </button>
           ))}
         </div>
 
         {/* Highlight if there's a workout planned */}
         {plannedWorkout && plannedWorkout !== 'Rest' && (
-          <div className="bg-[rgba(74,222,128,0.1)] border border-[var(--tsd-forest)] rounded-xl p-3 flex justify-between items-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-[var(--tsd-forest)]">Today's Workout</span>
-            <span className="text-sm font-black text-[var(--tsd-forest)]">{plannedWorkout}</span>
+          <div className="bg-[var(--surface-subtle)] border border-[var(--cta-bg)] rounded-xl p-3 flex justify-between items-center">
+            <span className="text-xs font-bold uppercase tracking-widest text-[var(--cta-bg)]">Today's Workout</span>
+            <span className="text-sm font-semibold text-[var(--cta-bg)]">{plannedWorkout}</span>
           </div>
         )}
 
@@ -297,50 +297,50 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                     // special card for food log button
                     const macros = foodLog?.totals || { calories: 0, protein: 0, fat: 0, netCarbs: 0 };
                     return (
-                      <div key={metric.id} className="bg-[var(--tsd-surface)] rounded-xl border border-[var(--tsd-surface-dim)] p-4 flex flex-col gap-4 mt-2">
+                      <div key={metric.id} className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-4 flex flex-col gap-4 mt-2">
                         <div className="flex justify-between items-center">
-                          <span className="text-xs font-bold uppercase tracking-widest text-[var(--tsd-text-dim)]">Nutrition Progress</span>
-                          <span className="text-xl font-black">{macros.calories} <span className="text-xs font-bold text-[var(--tsd-text-dim)]">/ {plan.targetCalories || 2000} kcal</span></span>
+                          <span className="text-xs font-bold uppercase tracking-widest text-[var(--text-secondary)]">Nutrition Progress</span>
+                          <span className="text-xl font-semibold">{macros.calories} <span className="text-xs font-bold text-[var(--text-secondary)]">/ {plan.targetCalories || 2000} kcal</span></span>
                         </div>
                         
-                        <div className="w-full bg-[var(--tsd-surface-dim)] h-2 rounded-full overflow-hidden -mt-2 mb-2">
-                          <div className="h-full bg-rose-500 transition-all" style={{ width: `${Math.min(100, (macros.calories / (plan.targetCalories || 2000)) * 100)}%` }} />
+                        <div className="w-full bg-[var(--border)] h-2 rounded-full overflow-hidden -mt-2 mb-2">
+                          <div className="h-full bg-[var(--text-primary)] transition-all" style={{ width: `${Math.min(100, (macros.calories / (plan.targetCalories || 2000)) * 100)}%` }} />
                         </div>
 
                         <div className="grid gap-3">
                           <div className="flex flex-col gap-1.5">
                             <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider">
-                              <span className="text-[var(--tsd-forest)]">Protein</span>
-                              <span className="text-[var(--tsd-text-dim)]">{macros.protein} / {plan.targetProtein || 150}g</span>
+                              <span className="text-[var(--cta-bg)]">Protein</span>
+                              <span className="text-[var(--text-secondary)]">{macros.protein} / {plan.targetProtein || 150}g</span>
                             </div>
-                            <div className="w-full bg-[var(--tsd-surface-dim)] h-1.5 rounded-full overflow-hidden">
-                              <div className="h-full bg-[var(--tsd-forest)] transition-all" style={{ width: `${Math.min(100, (macros.protein / (plan.targetProtein || 150)) * 100)}%` }} />
-                            </div>
-                          </div>
-                          
-                          <div className="flex flex-col gap-1.5">
-                            <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider">
-                              <span className="text-[var(--tsd-gold)]">Fat</span>
-                              <span className="text-[var(--tsd-text-dim)]">{macros.fat} / {plan.targetFat || 70}g</span>
-                            </div>
-                            <div className="w-full bg-[var(--tsd-surface-dim)] h-1.5 rounded-full overflow-hidden">
-                              <div className="h-full bg-[var(--tsd-gold)] transition-all" style={{ width: `${Math.min(100, (macros.fat / (plan.targetFat || 70)) * 100)}%` }} />
+                            <div className="w-full bg-[var(--border)] h-1.5 rounded-full overflow-hidden">
+                              <div className="h-full bg-[var(--cta-bg)] transition-all" style={{ width: `${Math.min(100, (macros.protein / (plan.targetProtein || 150)) * 100)}%` }} />
                             </div>
                           </div>
                           
                           <div className="flex flex-col gap-1.5">
                             <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider">
-                              <span className="text-[#84cc16]">Net Carbs</span>
-                              <span className="text-[var(--tsd-text-dim)]">{macros.netCarbs} / {plan.targetNetCarbs || 100}g</span>
+                              <span className="text-[var(--text-primary)]">Fat</span>
+                              <span className="text-[var(--text-secondary)]">{macros.fat} / {plan.targetFat || 70}g</span>
                             </div>
-                            <div className="w-full bg-[var(--tsd-surface-dim)] h-1.5 rounded-full overflow-hidden">
-                              <div className="h-full bg-[#84cc16] transition-all" style={{ width: `${Math.min(100, (macros.netCarbs / (plan.targetNetCarbs || 100)) * 100)}%` }} />
+                            <div className="w-full bg-[var(--border)] h-1.5 rounded-full overflow-hidden">
+                              <div className="h-full bg-[var(--text-primary)] transition-all" style={{ width: `${Math.min(100, (macros.fat / (plan.targetFat || 70)) * 100)}%` }} />
+                            </div>
+                          </div>
+                          
+                          <div className="flex flex-col gap-1.5">
+                            <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider">
+                              <span className="text-[var(--text-secondary)]">Net Carbs</span>
+                              <span className="text-[var(--text-secondary)]">{macros.netCarbs} / {plan.targetNetCarbs || 100}g</span>
+                            </div>
+                            <div className="w-full bg-[var(--border)] h-1.5 rounded-full overflow-hidden">
+                              <div className="h-full bg-[var(--text-secondary)] transition-all" style={{ width: `${Math.min(100, (macros.netCarbs / (plan.targetNetCarbs || 100)) * 100)}%` }} />
                             </div>
                           </div>
                         </div>
                         <button
                           onClick={() => setMealModalDate(selectedDate)}
-                          className="mt-2 w-full flex items-center justify-center gap-2 bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)] h-12 rounded-xl font-bold uppercase tracking-widest text-sm"
+                          className="mt-2 w-full flex items-center justify-center gap-2 bg-[var(--cta-bg)] text-[var(--cta-fg)] h-12 rounded-xl font-bold uppercase tracking-widest text-sm"
                         >
                           <UtensilsCrossed className="w-4 h-4" /> Log Food
                         </button>
@@ -358,7 +358,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                       onClick={() => updateLog(selectedDate, metric.id, !val)}
                       className={`bool-btn ${val ? 'bool-on' : ''}`}
                     >
-                      <div className={`w-5 h-5 rounded flex items-center justify-center border-2 ${val ? 'bg-[var(--tsd-forest)] border-[var(--tsd-forest)] text-[var(--tsd-forest-text)]' : 'border-[var(--tsd-text-dim)]'}`}>
+                      <div className={`w-5 h-5 rounded flex items-center justify-center border-2 ${val ? 'bg-[var(--cta-bg)] border-[var(--cta-bg)] text-[var(--cta-fg)]' : 'border-[var(--text-secondary)]'}`}>
                         {val && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10 3L4.5 8.5L2 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                       </div>
                       {metric.label}
@@ -370,7 +370,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                 if (metric.type === 'time') {
                   return (
                     <div key={metric.id} className="flex flex-col gap-1.5">
-                      <label className="text-xs font-bold text-[var(--tsd-text)]">{metric.label}</label>
+                      <label className="text-xs font-bold text-[var(--text-primary)]">{metric.label}</label>
                       <input
                         type="time"
                         value={val || ''}
@@ -386,7 +386,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                   const options = Array.from({ length: maxVal }, (_, i) => i + 1);
                   return (
                     <div key={metric.id} className="flex flex-col gap-2 mt-1">
-                      <label className="text-xs font-bold text-[var(--tsd-text)]">{metric.label}</label>
+                      <label className="text-xs font-bold text-[var(--text-primary)]">{metric.label}</label>
                       <div className="flex gap-2 items-center overflow-x-auto pb-2 -mx-1 px-1 snap-x">
                         {options.map(opt => (
                           <button
@@ -400,7 +400,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                         <input
                           type="number"
                           inputMode="decimal"
-                          className="rir-btn shrink-0 w-16 h-12 text-center bg-[var(--tsd-surface-2)] text-sm font-bold snap-center"
+                          className="rir-btn shrink-0 w-16 h-12 text-center bg-[var(--surface)] text-sm font-bold snap-center"
                           placeholder="+"
                           value={(val !== undefined && val !== null && !options.includes(val)) ? val : ''}
                           onChange={e => updateLog(selectedDate, metric.id, e.target.value === '' ? null : Number(e.target.value))}
@@ -413,7 +413,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                 // Default Number Input
                 return (
                   <div key={metric.id} className="flex flex-col gap-1.5 mt-1">
-                    <label className="text-xs font-bold text-[var(--tsd-text)]">{metric.label}</label>
+                    <label className="text-xs font-bold text-[var(--text-primary)]">{metric.label}</label>
                     <input
                       type="number"
                       inputMode="decimal"
@@ -439,7 +439,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
             placeholder="Record exceptions, high energy, crashes..."
             value={log?.notes || ''}
             onChange={e => updateLog(selectedDate, 'notes', e.target.value)}
-            className="w-full min-h-[100px] p-3 rounded-xl bg-[var(--tsd-surface)] border-2 border-[var(--tsd-surface-dim)] focus:border-[var(--tsd-forest)] focus:outline-none resize-y text-sm font-medium transition-colors"
+            className="w-full min-h-[100px] p-3 rounded-xl bg-[var(--surface)] border-2 border-[var(--border)] focus:border-[var(--cta-bg)] focus:outline-none resize-y text-sm font-medium transition-colors"
           />
         </div>
       </div>
@@ -449,39 +449,39 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
   // Render Week View (Desktop style spreadsheet)
   const renderWeekView = () => {
     return (
-      <div className="tsd-card flex flex-col shadow-lg overflow-x-auto min-w-[800px] animate-in fade-in">
+      <div className="tsd-card flex flex-col  overflow-x-auto min-w-[800px] animate-in fade-in">
         {/* Grid Header */}
-        <div className="grid grid-cols-[200px_repeat(7,1fr)_80px] grid-header border-b border-[var(--tsd-surface-dim)]">
-          <div className="p-3 border-r border-[var(--tsd-surface-dim)] flex items-center text-xs font-bold uppercase tracking-wider">Metric</div>
+        <div className="grid grid-cols-[200px_repeat(7,1fr)_80px] grid-header border-b border-[var(--border)]">
+          <div className="p-3 border-r border-[var(--border)] flex items-center text-xs font-bold uppercase tracking-wider">Metric</div>
           {days.map((day, idx) => {
             const dayKey = DAY_KEYS[idx];
             const plannedWorkout = plan.workoutSplit?.[dayKey];
             return (
-              <div key={day.toISOString()} className={`p-2 text-center border-r border-[var(--tsd-surface-dim)] ${idx === 6 ? 'bg-[rgba(248,113,113,0.05)] text-[var(--tsd-danger)]' : ''}`}>
+              <div key={day.toISOString()} className={`p-2 text-center border-r border-[var(--border)] ${idx === 6 ? 'bg-[var(--surface-subtle)] text-[var(--danger)]' : ''}`}>
                 <span className="font-bold text-xs block">{format(day, 'EEE')}</span>
                 <div className="text-[9px] font-medium opacity-60 mt-0.5">{format(day, 'MMM d')}</div>
                 {plannedWorkout && (
-                  <div className="mt-1 text-[8px] font-bold uppercase tracking-wide px-1 py-0.5 rounded bg-[var(--tsd-surface-dim)] truncate leading-tight mx-auto max-w-[80%]">
+                  <div className="mt-1 text-[8px] font-bold uppercase tracking-wide px-1 py-0.5 rounded bg-[var(--border)] truncate leading-tight mx-auto max-w-[80%]">
                     {plannedWorkout}
                   </div>
                 )}
               </div>
             );
           })}
-          <div className="p-3 text-center bg-[rgba(74,222,128,0.1)] text-[var(--tsd-forest)] font-bold flex items-center justify-center text-[10px] uppercase">Wk Avg</div>
+          <div className="p-3 text-center bg-[var(--surface-subtle)] text-[var(--cta-bg)] font-bold flex items-center justify-center text-[10px] uppercase">Wk Avg</div>
         </div>
 
         {/* Metric Rows */}
-        <div className="flex-1 flex flex-col divide-y divide-[var(--tsd-surface-dim)] text-sm">
+        <div className="flex-1 flex flex-col divide-y divide-[var(--border)] text-sm">
           {METRIC_GROUPS.map((group) => (
             <React.Fragment key={group.category}>
-              <div className="bg-[var(--tsd-surface)] px-4 py-2 text-xs font-extrabold uppercase tracking-widest text-[var(--tsd-forest)] border-y border-[var(--tsd-surface-dim)]">
+              <div className="bg-[var(--surface)] px-4 py-2 text-xs font-semibold uppercase tracking-widest text-[var(--cta-bg)] border-y border-[var(--border)]">
                 {group.category}
               </div>
 
               {group.metrics.map((metric) => (
-                <div key={metric.id} className="grid grid-cols-[200px_repeat(7,1fr)_80px] items-stretch min-h-[44px] hover:bg-[var(--tsd-surface-dim)] transition-colors">
-                  <div className="px-4 py-2 font-medium flex flex-col justify-center border-r border-[var(--tsd-surface-dim)] text-xs">
+                <div key={metric.id} className="grid grid-cols-[200px_repeat(7,1fr)_80px] items-stretch min-h-[44px] hover:bg-[var(--border)] transition-colors">
+                  <div className="px-4 py-2 font-medium flex flex-col justify-center border-r border-[var(--border)] text-xs">
                     {metric.label}
                   </div>
 
@@ -494,9 +494,9 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                       const subKey = metric.id.replace('__food_', '') as 'calories' | 'protein' | 'fat' | 'netCarbs';
                       const foodVal = foodLog?.totals[subKey];
                       return (
-                        <div key={day.toISOString()} className="flex flex-col items-center justify-center border-r border-[var(--tsd-surface-dim)] gap-0.5 py-1 px-1">
+                        <div key={day.toISOString()} className="flex flex-col items-center justify-center border-r border-[var(--border)] gap-0.5 py-1 px-1">
                           {foodVal !== undefined && foodVal > 0 ? (
-                            <span className="text-xs font-bold text-[var(--tsd-text)]">{foodVal}</span>
+                            <span className="text-xs font-bold text-[var(--text-primary)]">{foodVal}</span>
                           ) : (
                             <span className="text-[10px] opacity-30">—</span>
                           )}
@@ -506,7 +506,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
 
                     if (metric.type === 'boolean') {
                       return (
-                        <div key={day.toISOString()} className="flex justify-center items-center border-r border-[var(--tsd-surface-dim)]">
+                        <div key={day.toISOString()} className="flex justify-center items-center border-r border-[var(--border)]">
                           <Checkbox checked={val || false} onCheckedChange={checked => updateLog(day, metric.id, checked)} className="h-4 w-4" />
                         </div>
                       );
@@ -514,7 +514,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
 
                     if (metric.type === 'time') {
                       return (
-                        <div key={day.toISOString()} className="flex justify-center items-center border-r border-[var(--tsd-surface-dim)]">
+                        <div key={day.toISOString()} className="flex justify-center items-center border-r border-[var(--border)]">
                           <input
                             type="time"
                             value={val || ''}
@@ -526,7 +526,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                     }
 
                     return (
-                      <div key={day.toISOString()} className="flex justify-center items-center border-r border-[var(--tsd-surface-dim)]">
+                      <div key={day.toISOString()} className="flex justify-center items-center border-r border-[var(--border)]">
                         <input
                           type="number"
                           value={val !== undefined && val !== null ? val : ''}
@@ -538,7 +538,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                     );
                   })}
 
-                  <div className="text-center font-bold bg-[var(--tsd-surface)] flex items-center justify-center text-xs border-l border-[var(--tsd-surface-dim)]">
+                  <div className="text-center font-bold bg-[var(--surface)] flex items-center justify-center text-xs border-l border-[var(--border)]">
                     {metric.type === 'food'
                       ? getFoodAggregation(metric.id.replace('__food_', '') as any)
                       : metric.aggregation === 'none'
@@ -558,26 +558,26 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
     <div className="flex flex-col h-full relative">
       {/* Top Header - View Toggle & Week Nav */}
       <div className="flex items-center justify-between pb-4 mb-2">
-        <div className="flex bg-[var(--tsd-surface-dim)] p-1 rounded-xl">
+        <div className="flex bg-[var(--border)] p-1 rounded-xl">
           <button
             onClick={() => setViewMode('day')}
-            className={`flex items-center justify-center px-4 h-9 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${viewMode === 'day' ? 'bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)] shadow' : 'text-[var(--tsd-text-dim)]'}`}
+            className={`flex items-center justify-center px-4 h-9 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${viewMode === 'day' ? 'bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow' : 'text-[var(--text-secondary)]'}`}
           >
             <Calendar1 className="w-3.5 h-3.5 mr-1.5" /> Day
           </button>
           <button
             onClick={() => setViewMode('week')}
-            className={`flex items-center justify-center px-4 h-9 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${viewMode === 'week' ? 'bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)] shadow' : 'text-[var(--tsd-text-dim)]'}`}
+            className={`flex items-center justify-center px-4 h-9 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${viewMode === 'week' ? 'bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow' : 'text-[var(--text-secondary)]'}`}
           >
             <LayoutGrid className="w-3.5 h-3.5 mr-1.5" /> Week
           </button>
         </div>
 
         {viewMode === 'week' && (
-          <div className="flex items-center gap-2 bg-[var(--tsd-surface-2)] p-1 rounded-xl border border-[var(--tsd-surface-dim)]">
-            <button onClick={() => setCurrentWeekStart(prev => addDays(prev, -7))} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[var(--tsd-surface-dim)] transition-colors"><ChevronLeft className="w-4 h-4" /></button>
+          <div className="flex items-center gap-2 bg-[var(--surface)] p-1 rounded-xl border border-[var(--border)]">
+            <button onClick={() => setCurrentWeekStart(prev => addDays(prev, -7))} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[var(--border)] transition-colors"><ChevronLeft className="w-4 h-4" /></button>
             <span className="text-[10px] font-bold px-2">{format(currentWeekStart, 'MMM d')} – {format(addDays(currentWeekStart, 6), 'd')}</span>
-            <button onClick={() => setCurrentWeekStart(prev => addDays(prev, 7))} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[var(--tsd-surface-dim)] transition-colors"><ChevronRight className="w-4 h-4" /></button>
+            <button onClick={() => setCurrentWeekStart(prev => addDays(prev, 7))} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[var(--border)] transition-colors"><ChevronRight className="w-4 h-4" /></button>
           </div>
         )}
       </div>

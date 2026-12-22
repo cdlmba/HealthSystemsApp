@@ -1,6 +1,6 @@
 # Design system
 
-HealthSystemsApp uses the Apple-style monochrome matte system from [cdlmba/tsd-crm](https://github.com/cdlmba/tsd-crm) (`src/app/globals.css` and `DESIGN.md` there). Safe Diner's [`safe-diner/src/styles/tokens.css`](safe-diner/src/styles/tokens.css) and [`app.css`](safe-diner/src/styles/app.css) are the reference implementation in plain CSS. The root app still uses its dark green and gold theme until it is ported (CHR-395).
+HealthSystemsApp uses the Apple-style monochrome matte system from [cdlmba/tsd-crm](https://github.com/cdlmba/tsd-crm) (`src/app/globals.css` and `DESIGN.md` there). Safe Diner's [`safe-diner/src/styles/tokens.css`](safe-diner/src/styles/tokens.css) and [`app.css`](safe-diner/src/styles/app.css) are the plain-CSS implementation. Dean Tracker at the repository root uses the same tokens in [`src/index.css`](src/index.css), including the Food tab.
 
 ## Rules
 
@@ -48,7 +48,7 @@ Motion: 0.15s ease for color and border changes, 0.2s for sheets (fade plus a 16
 
 ## Theming
 
-TSD CRM defaults to dark on `:root`, overrides with `html[data-theme="light"]`, and resolves a stored `system | dark | light` mode with `matchMedia('(prefers-color-scheme: light)')`. Safe Diner has no theme toggle, so it follows the system setting with `prefers-color-scheme`, which matches TSD CRM's system mode. Set `color-scheme` with each palette so native controls match, and keep the `theme-color` meta tags in step with `--bg`.
+TSD CRM defaults to dark on `:root`, overrides with `html[data-theme="light"]`, and resolves a stored `system | dark | light` mode with `matchMedia('(prefers-color-scheme: light)')`. Safe Diner has no theme toggle, so it follows the system setting with `prefers-color-scheme`, which matches TSD CRM's system mode. Dean Tracker keeps its light/dark toggle and writes `html[data-theme]` the same way TSD CRM does. Set `color-scheme` with each palette so native controls match, and keep the `theme-color` meta tags in step with `--bg`.
 
 ## Components
 
@@ -66,9 +66,9 @@ TSD CRM defaults to dark on `:root`, overrides with `html[data-theme="light"]`, 
 - **Sheet:** `--scrim` backdrop, `--surface-elevated` panel with a 24px top radius and `--shadow-elevated`, a 17px semibold title, and a hairline under the header. Pad the bottom for the safe area.
 - **Focus:** a global `:focus-visible` outline, 2px `--focus-ring` with a 2px offset.
 
-## Porting to the root app
+## Root app
 
-The root app uses Tailwind v4 and shadcn, like TSD CRM. Copy the palettes above into `src/index.css` and map them with TSD CRM's `@theme inline` block:
+Dean Tracker uses Tailwind v4 and shadcn, like TSD CRM. [`src/index.css`](src/index.css) holds the palettes above and maps them with TSD CRM's `@theme inline` block:
 
 ```css
 @theme inline {
@@ -91,4 +91,4 @@ The root app uses Tailwind v4 and shadcn, like TSD CRM. Copy the palettes above 
 }
 ```
 
-That block uses TSD CRM's variable names. Either use those names in the root app or rename the right-hand sides to Safe Diner's.
+Dean Tracker uses TSD CRM's variable names. shadcn tokens (`--background`, `--primary`, `--card`, and the rest) resolve to the same palette so existing primitives pick up the matte surfaces, hairlines, and monochrome CTA.

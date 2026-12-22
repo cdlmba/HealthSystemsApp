@@ -5,21 +5,21 @@ import { WellnessPlan as WellnessPlanType, DayOfWeek } from '../types';
 import { Button } from './ui/button';
 import {
   Moon, Dumbbell, UtensilsCrossed, Footprints, Save,
-  CheckCircle2, Clock, Target, Settings2, ChevronDown, ChevronUp, Calculator
+  CheckCircle2, Clock, Target, ChevronDown, ChevronUp, Calculator
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 const DAYS: DayOfWeek[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const TSD = {
-  forest:    'var(--tsd-forest)',
-  forestMid: 'var(--tsd-forest-mid)',
-  moss:      'var(--tsd-text-dim)',
-  gold:      'var(--tsd-gold)',
-  goldBg:    'var(--tsd-gold-bg)',
-  cream:     'var(--tsd-bg)',
-  surface:   'var(--tsd-surface)',
-  surfaceDim:'var(--tsd-surface-dim)',
+  forest:    'var(--cta-bg)',
+  forestMid: 'var(--cta-bg-hover)',
+  moss:      'var(--text-secondary)',
+  gold:      'var(--text-primary)',
+  goldBg:    'var(--surface-subtle)',
+  cream:     'var(--bg)',
+  surface:   'var(--surface)',
+  surfaceDim:'var(--border)',
 };
 
 const DEFAULT_PLAN: Omit<WellnessPlanType, 'id' | 'userId' | 'updatedAt'> = {
@@ -77,13 +77,13 @@ function Section({ title, icon: Icon, children, defaultOpen = true }: {
     <div className="tsd-card">
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between p-5 transition-colors" style={{ '--tw-hover-bg': 'var(--tsd-surface-dim)' } as React.CSSProperties} onMouseEnter={e => (e.currentTarget.style.background = 'var(--tsd-surface-dim)')} onMouseLeave={e => (e.currentTarget.style.background = '')}
+        className="w-full flex items-center justify-between p-5 transition-colors" style={{ '--tw-hover-bg': 'var(--border)' } as React.CSSProperties} onMouseEnter={e => (e.currentTarget.style.background = 'var(--border)')} onMouseLeave={e => (e.currentTarget.style.background = '')}
       >
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: TSD.goldBg }}>
-            <Icon className="w-4.5 h-4.5" style={{ color: '#795900' }} />
+            <Icon className="w-4.5 h-4.5" style={{ color: 'var(--text-primary)' }} />
           </div>
-          <span className="tsd-serif text-lg font-semibold" style={{ color: TSD.forest }}>{title}</span>
+          <span className="text-lg font-semibold" style={{ color: TSD.forest }}>{title}</span>
         </div>
         {open ? <ChevronUp className="w-4 h-4" style={{ color: TSD.moss }} /> : <ChevronDown className="w-4 h-4" style={{ color: TSD.moss }} />}
       </button>
@@ -119,8 +119,8 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 const inputClass = `h-10 px-3 text-sm rounded-lg focus:outline-none focus:ring-2 transition font-medium w-full`;
 const inputStyle = {
   border: `1px solid ${TSD.surfaceDim}`,
-  background: '#fff',
-  color: TSD.forest
+  background: 'var(--field-bg)',
+  color: 'var(--text-primary)'
 };
 
 export default function PlanEditor({ user, plan: globalPlan }: { user: any, plan: any }) {
@@ -229,31 +229,16 @@ export default function PlanEditor({ user, plan: globalPlan }: { user: any, plan
   return (
     <div className="flex flex-col gap-6 max-w-4xl mx-auto w-full">
       {/* ── Header ─────────────────────────────────────────────── */}
-      <div
-        className="rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 relative overflow-hidden"
-        style={{ background: '#013220' }}
-      >
-        <div className="absolute -right-16 -top-16 w-48 h-48 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(212, 160, 23, 0.15)' }} />
-        <div className="relative z-10 text-center sm:text-left">
-          <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-            <Settings2 className="w-3 h-3" style={{ color: TSD.gold }} />
-            <span className="text-[9px] font-semibold uppercase tracking-widest" style={{ color: TSD.gold }}>
-              Personal Protocol Configuration
-            </span>
-          </div>
-          <h2 className="tsd-serif text-xl font-semibold text-white">Dean Tracker Plan</h2>
-          <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.55)' }}>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="text-center sm:text-left">
+          <h2 className="text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">Plan</h2>
+          <p className="text-[15px] mt-1 text-[var(--text-secondary)]">
             Define your targets. The recommendation engine uses these to steer your week.
           </p>
         </div>
         <Button
           onClick={handleSave}
-          className="shrink-0 relative z-10 font-semibold uppercase tracking-wider text-xs h-10 px-5 gap-2 transition-all w-full sm:w-auto"
-          style={{
-            background: saved ? TSD.forestMid : TSD.gold,
-            color: saved ? 'var(--tsd-forest-text)' : '#795900',
-            borderRadius: '10px'
-          }}
+          className="shrink-0 w-full sm:w-auto"
         >
           {saved ? (
             <><CheckCircle2 className="w-4 h-4" /> Saved!</>
@@ -347,7 +332,7 @@ export default function PlanEditor({ user, plan: globalPlan }: { user: any, plan
       {/* 🧮 Ankerl Keto Calculator */}
       <Section title="Ankerl Keto Calculator" icon={Calculator} defaultOpen={false}>
         <div className="flex flex-col gap-4 pt-2">
-          <p className="text-xs text-[var(--tsd-moss)]">
+          <p className="text-xs text-[var(--text-muted)]">
             Automatically calculate your macro targets using the Ankerl methodology (Mifflin-St. Jeor equation & Lean Body Mass targeting). Requires Baseline Weight, Height, and Body Fat % from above.
           </p>
           <div className="grid sm:grid-cols-4 gap-6">
@@ -404,7 +389,7 @@ export default function PlanEditor({ user, plan: globalPlan }: { user: any, plan
             <Button
               onClick={handleCalculateKeto}
               className="w-full sm:w-auto px-6 h-12 font-bold uppercase tracking-widest text-xs rounded-xl"
-              style={{ background: 'var(--tsd-forest)', color: 'var(--tsd-forest-text)' }}
+              style={{ background: 'var(--cta-bg)', color: 'var(--cta-fg)' }}
             >
               <Calculator className="w-4 h-4 mr-2" />
               Calculate & Apply Macros
@@ -487,7 +472,7 @@ export default function PlanEditor({ user, plan: globalPlan }: { user: any, plan
                 value={plan.workoutSplit[day] || ''}
                 onChange={e => setWorkoutDay(day, e.target.value)}
                 placeholder="Rest"
-                className="h-14 sm:h-20 w-full text-center text-xs font-medium rounded-lg focus:outline-none focus:ring-2 transition bg-white p-1"
+                className="h-14 sm:h-20 w-full text-center text-xs font-medium rounded-lg focus:outline-none focus:ring-2 transition bg-[var(--field-bg)] p-1"
                 style={{ ...inputStyle, border: `1px solid ${plan.workoutSplit[day] && plan.workoutSplit[day] !== 'Rest' ? TSD.gold : TSD.surfaceDim}` }}
               />
             </div>
@@ -534,12 +519,7 @@ export default function PlanEditor({ user, plan: globalPlan }: { user: any, plan
       <div className="flex justify-end pb-8 pt-4">
         <Button
           onClick={handleSave}
-          className="font-semibold uppercase tracking-wider text-xs h-11 px-8 gap-2 transition-all shadow-md"
-          style={{
-            background: saved ? TSD.forestMid : TSD.gold,
-            color: saved ? '#fff' : '#795900',
-            borderRadius: '10px'
-          }}
+          className="h-11 px-8 gap-2"
         >
           {saved ? <><CheckCircle2 className="w-4 h-4" /> Plan Saved!</> : <><Save className="w-4 h-4" /> Save Wellness Plan</>}
         </Button>

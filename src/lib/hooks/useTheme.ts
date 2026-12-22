@@ -1,30 +1,38 @@
 import { useState, useEffect } from 'react';
 
+function applyTheme(isLight: boolean) {
+  const root = document.documentElement;
+  if (isLight) {
+    root.setAttribute('data-theme', 'light');
+    root.classList.add('light');
+    root.classList.remove('dark');
+  } else {
+    root.setAttribute('data-theme', 'dark');
+    root.classList.add('dark');
+    root.classList.remove('light');
+  }
+
+  const themeColor = isLight ? '#ffffff' : '#000000';
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute('content', themeColor);
+  });
+}
+
 export function useTheme() {
   const [isLightMode, setIsLightMode] = useState(false);
 
   useEffect(() => {
-    // Theme setup - defaults to dark mode
     const savedTheme = localStorage.getItem('dean_tracker_theme');
-    if (savedTheme === 'light') {
-      setIsLightMode(true);
-      document.documentElement.classList.add('light');
-    } else {
-      setIsLightMode(false);
-      document.documentElement.classList.remove('light');
-    }
+    const light = savedTheme === 'light';
+    setIsLightMode(light);
+    applyTheme(light);
   }, []);
 
   const toggleTheme = () => {
     setIsLightMode((prev) => {
       const next = !prev;
-      if (next) {
-        document.documentElement.classList.add('light');
-        localStorage.setItem('dean_tracker_theme', 'light');
-      } else {
-        document.documentElement.classList.remove('light');
-        localStorage.setItem('dean_tracker_theme', 'dark');
-      }
+      applyTheme(next);
+      localStorage.setItem('dean_tracker_theme', next ? 'light' : 'dark');
       return next;
     });
   };

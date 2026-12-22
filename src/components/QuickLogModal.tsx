@@ -98,7 +98,7 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-[var(--scrim)]" />
       <motion.div
         initial={{ opacity: 0, y: 60 }}
         animate={{ opacity: 1, y: 0 }}
@@ -110,19 +110,19 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div>
-            <span className="text-[9px] font-bold uppercase tracking-widest text-[var(--tsd-moss)]">
+            <span className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
               {mode === 'morning' ? '🌅 Morning Check-In' : '🌙 Evening Check-In'}
             </span>
-            <div className="w-48 h-1 bg-[var(--tsd-surface-dim)] rounded-full mt-1.5 overflow-hidden">
+            <div className="w-48 h-1 bg-[var(--border)] rounded-full mt-1.5 overflow-hidden">
               <motion.div
-                className="h-full rounded-full bg-[var(--tsd-forest)]"
+                className="h-full rounded-full bg-[var(--cta-bg)]"
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.3 }}
               />
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[var(--tsd-surface-dim)] transition-colors">
-            <X className="w-4 h-4 text-[var(--tsd-moss)]" />
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[var(--border)] transition-colors">
+            <X className="w-4 h-4 text-[var(--text-muted)]" />
           </button>
         </div>
 
@@ -134,12 +134,12 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
               animate={{ opacity: 1, scale: 1 }}
               className="flex flex-col items-center justify-center py-8 gap-3"
             >
-              <div className="w-16 h-16 rounded-full bg-[rgba(74,222,128,0.12)] border-2 border-[var(--tsd-forest)] flex items-center justify-center">
-                <Check className="w-8 h-8 text-[var(--tsd-forest)]" />
+              <div className="w-16 h-16 rounded-full bg-[var(--surface-subtle)] border-2 border-[var(--cta-bg)] flex items-center justify-center">
+                <Check className="w-8 h-8 text-[var(--cta-bg)]" />
               </div>
-              <h3 className="tsd-serif text-xl font-semibold text-[var(--tsd-forest)]">Logged.</h3>
-              <p className="text-sm text-[var(--tsd-moss)] text-center">Protocol updated. Keep executing.</p>
-              <Button onClick={onClose} className="mt-2 bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)]">
+              <h3 className="text-xl font-semibold text-[var(--cta-bg)]">Logged.</h3>
+              <p className="text-sm text-[var(--text-muted)] text-center">Protocol updated. Keep executing.</p>
+              <Button onClick={onClose} className="mt-2 bg-[var(--cta-bg)] text-[var(--cta-fg)]">
                 Close
               </Button>
             </motion.div>
@@ -153,8 +153,8 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
               className="flex flex-col gap-5"
             >
               <div>
-                <h3 className="text-lg font-bold text-[var(--tsd-text)]">{step.label}</h3>
-                <p className="text-xs text-[var(--tsd-moss)] mt-0.5">{step.sub}</p>
+                <h3 className="text-lg font-bold text-[var(--text-primary)]">{step.label}</h3>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{step.sub}</p>
               </div>
 
               {/* Number Input */}
@@ -166,11 +166,11 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
                     value={currentVal ?? ''}
                     onChange={e => updateValue(e.target.value === '' ? undefined : Number(e.target.value))}
                     placeholder="—"
-                    className="gym-input text-center text-2xl font-bold h-16 text-[var(--tsd-forest)]"
+                    className="gym-input text-center text-2xl font-bold h-16 text-[var(--cta-bg)]"
                     autoFocus
                   />
                   {step.unit && (
-                    <span className="text-center text-[10px] font-bold uppercase tracking-widest text-[var(--tsd-moss)]">{step.unit}</span>
+                    <span className="text-center text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">{step.unit}</span>
                   )}
                 </div>
               )}
@@ -184,8 +184,8 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
                       onClick={() => updateValue(n)}
                       className={`h-12 rounded-xl text-sm font-bold border-2 transition-all ${
                         currentVal === n
-                          ? 'bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)] border-[var(--tsd-forest)]'
-                          : 'bg-[var(--tsd-surface-dim)] text-[var(--tsd-text)] border-transparent hover:border-[var(--tsd-forest)]'
+                          ? 'bg-[var(--cta-bg)] text-[var(--cta-fg)] border-[var(--cta-bg)]'
+                          : 'bg-[var(--border)] text-[var(--text-primary)] border-transparent hover:border-[var(--cta-bg)]'
                       }`}
                     >
                       {n}
@@ -203,8 +203,8 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
                       onClick={() => updateValue(val)}
                       className={`h-14 rounded-xl text-sm font-bold border-2 transition-all ${
                         currentVal === val
-                          ? 'bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)] border-[var(--tsd-forest)]'
-                          : 'bg-[var(--tsd-surface-dim)] text-[var(--tsd-text)] border-transparent hover:border-[var(--tsd-forest)]'
+                          ? 'bg-[var(--cta-bg)] text-[var(--cta-fg)] border-[var(--cta-bg)]'
+                          : 'bg-[var(--border)] text-[var(--text-primary)] border-transparent hover:border-[var(--cta-bg)]'
                       }`}
                     >
                       {label}
@@ -215,13 +215,13 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
 
               <div className="flex gap-3 mt-2">
                 {currentStep > 0 && (
-                  <Button variant="outline" onClick={() => setCurrentStep(s => s - 1)} className="flex-1 h-12 font-bold border-[var(--tsd-surface-dim)]">
+                  <Button variant="outline" onClick={() => setCurrentStep(s => s - 1)} className="flex-1 h-12 font-bold border-[var(--border)]">
                     Back
                   </Button>
                 )}
                 <Button
                   onClick={handleNext}
-                  className="flex-1 h-12 font-bold gap-2 bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)]"
+                  className="flex-1 h-12 font-bold gap-2 bg-[var(--cta-bg)] text-[var(--cta-fg)]"
                 >
                   {isLast ? 'Save Log' : (
                     <>Next <ChevronRight className="w-4 h-4" /></>
@@ -229,7 +229,7 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
                 </Button>
               </div>
 
-              <div className="text-center text-[10px] text-[var(--tsd-moss)]">
+              <div className="text-center text-[10px] text-[var(--text-muted)]">
                 {currentStep + 1} of {steps.length}
               </div>
             </motion.div>
