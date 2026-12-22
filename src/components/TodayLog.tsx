@@ -303,7 +303,7 @@ export default function TodayLog({ user, plan }: { user: any, plan: any }) {
                         </div>
                         
                         <div className="w-full bg-surface-subtle h-2 rounded-full overflow-hidden -mt-2 mb-2">
-                          <div className="h-full bg-rose-500 transition-all" style={{ width: `${Math.min(100, (macros.calories / (plan.targetCalories || 2000)) * 100)}%` }} />
+                          <div className={`h-full transition-all ${macros.calories > (plan.targetCalories || 2000) ? 'bg-danger' : 'bg-cta'}`} style={{ width: `${Math.min(100, (macros.calories / (plan.targetCalories || 2000)) * 100)}%` }} />
                         </div>
 
                         <div className="grid gap-3">

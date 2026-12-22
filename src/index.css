@@ -451,6 +451,8 @@ html.light {
   padding-top: calc(var(--header-height) + 16px);
   padding-bottom: calc(var(--nav-height) + var(--nav-inset) + env(safe-area-inset-bottom) + 24px);
   min-height: 100dvh;
+  /* main is a flex child with auto margins, so it would otherwise grow to its widest content */
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
   padding-left: 1rem;

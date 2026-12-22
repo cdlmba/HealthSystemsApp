@@ -97,7 +97,7 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
   const currentVal = (data as any)[step?.id];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-scrim" />
       <motion.div
         initial={{ opacity: 0, y: 60 }}
