@@ -14,15 +14,19 @@ service cloud.firestore {
       return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
 
+    function validTimestamp(t) {
+      return t is string && t.size() > 0 && t.size() <= 40;
+    }
+
     function validRestaurant(d) {
       return d.keys().hasOnly(['userId', 'name', 'establishmentId', 'address', 'cuisine', 'priceLevel',
                                'dietaryOptions', 'personalRating', 'notes', 'createdAt', 'updatedAt']) &&
              d.userId == request.auth.uid &&
              d.name is string && d.name.size() > 0 && d.name.size() <= 200 &&
-             d.cuisine is string && d.cuisine.size() <= 60 &&
+             d.cuisine is string && d.cuisine.size() > 0 && d.cuisine.size() <= 60 &&
              d.priceLevel is int && d.priceLevel >= 1 && d.priceLevel <= 4 &&
              d.dietaryOptions is list && d.dietaryOptions.size() <= 20 &&
-             d.createdAt is string && d.updatedAt is string &&
+             validTimestamp(d.createdAt) && validTimestamp(d.updatedAt) &&
              (!('establishmentId' in d) || (d.establishmentId is string && d.establishmentId.matches('^[0-9]{1,12}$'))) &&
              (!('address' in d) || (d.address is string && d.address.size() <= 300)) &&
              (!('personalRating' in d) || (d.personalRating is int && d.personalRating >= 1 && d.personalRating <= 5)) &&
@@ -36,7 +40,7 @@ service cloud.firestore {
              d.dietaryNeeds is list && d.dietaryNeeds.size() <= 20 &&
              d.maxPriceLevel is int && d.maxPriceLevel >= 1 && d.maxPriceLevel <= 4 &&
              d.minHealthScore is int && d.minHealthScore >= 0 && d.minHealthScore <= 100 &&
-             d.updatedAt is string;
+             validTimestamp(d.updatedAt);
     }
 
     // Default deny
@@ -48,7 +52,9 @@ service cloud.firestore {
     match /restaurants/{restaurantId} {
       allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
       allow create: if signedIn() && validId(restaurantId) && validRestaurant(request.resource.data);
-      allow update: if signedIn() && resource.data.userId == request.auth.uid && validRestaurant(request.resource.data);
+      allow update: if signedIn() && resource.data.userId == request.auth.uid &&
+                    validRestaurant(request.resource.data) &&
+                    request.resource.data.createdAt == resource.data.createdAt;
     }
 
     // Each diner's cuisine, budget, and dietary preferences

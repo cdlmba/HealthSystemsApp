@@ -12,6 +12,7 @@ npm install
 npm run dev        # http://localhost:3001
 npm run build && npx wrangler@4 pages dev dist   # production build as Cloudflare serves it
 npm test
+npm run test:rules # security rules against the Firestore emulator (needs Java 11+)
 ```
 
 Without a Firebase config the app runs in **demo mode**: restaurants are saved in the browser and inspection data comes from `public/demo/springfield-inspections.json` (refresh it with `npm run inspections:demo`).
