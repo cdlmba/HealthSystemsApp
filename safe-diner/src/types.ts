@@ -36,6 +36,9 @@ export interface InspectionSyncStatus {
   updatedAt: string; // ISO
   feedReports: number;
   synced: number;
+  // Set when the run re-synced every known establishment: after a gap longer
+  // than the feed's 7-day window, or because the run asked for it.
+  fullRefresh?: 'gap' | 'requested';
 }
 
 /** Local JSON snapshot used by demo mode. */

@@ -74,18 +74,18 @@ npx firebase login && npm run deploy:rules -- --project <project-id>
 
 `scripts/sync-inspections.ts` reads the county [RSS feed](https://www1.springfieldmo.gov/foodpermits/rss.aspx) (a rolling 7 days), loads each establishment's full history page, processes backfill requests, and writes to Firestore with the Admin SDK.
 
-The GitHub Actions workflow `.github/workflows/safe-diner-inspections.yml` runs it daily so no report falls out of the 7-day window. To turn it on:
+The GitHub Actions workflow `.github/workflows/safe-diner-inspections.yml` runs it daily so no report falls out of the 7-day window. If the last successful sync is older than that window (for example, after the schedule was paused), the next run re-syncs every known establishment's history page and adds a warning to the run, since establishments first inspected during the gap have to be backfilled by ID. To turn it on:
 
 1. In Firebase, create a service account key (Project settings → Service accounts → Generate new private key).
 2. Add the JSON as the repository secret `SAFE_DINER_FIREBASE_SERVICE_ACCOUNT`.
 3. Set the repository variable `SAFE_DINER_SYNC_ENABLED` to `true`.
-4. Run the workflow once manually to seed data. You can pass county IDs or record links to backfill specific restaurants.
+4. Run the workflow once manually to seed data. You can pass county IDs or record links to backfill specific restaurants, or check **Re-sync every establishment** to refresh everything already stored.
 
 The job fails when the feed can't be read, has or parses no reports, or when most history pages fail to load or parse (for example after a change to the county's site). A failed run opens a GitHub issue labeled `safe-diner-import` (or comments on the open one), which notifies repository watchers, and the next successful run closes it. A failed run doesn't overwrite `inspectionSync/status`, so the app keeps showing when data was last updated.
 
 GitHub pauses scheduled workflows after 60 days without repository activity and emails the repository owner; re-enable it from the Actions tab.
 
-Run it locally with `FIREBASE_SERVICE_ACCOUNT='<json>' npm run inspections:sync -- [ids...]`.
+Run it locally with `FIREBASE_SERVICE_ACCOUNT='<json>' npm run inspections:sync -- [--all] [ids...]`.
 
 ## Google Maps
 
