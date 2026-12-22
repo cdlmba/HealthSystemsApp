@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   collection,
   doc,
@@ -11,6 +11,7 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
+import { linkedIdsMissingHistory, needsHistoryBackfill } from '../backfill';
 import { db } from '../firebase';
 import { isLikelyRestaurant } from '../inspectionParser';
 import { weekCutoff } from '../restaurants';
@@ -41,11 +42,13 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
   const [status, setStatus] = useState<InspectionSyncStatus | null>(null);
   const [weekly, setWeekly] = useState<Record<string, InspectedEstablishment>>({});
   const [linked, setLinked] = useState<Record<string, InspectedEstablishment>>({});
+  const [linkedReady, setLinkedReady] = useState(true);
   const [demo, setDemo] = useState<InspectionSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const firestore = user && !user.isDemo ? db : null;
   const linkedKey = [...new Set(linkedIds)].sort().join(',');
+  const requestedBackfill = useRef(new Set<string>());
 
   // Demo snapshot
   useEffect(() => {
@@ -109,14 +112,23 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
   useEffect(() => {
     if (!firestore || !linkedKey) {
       setLinked({});
+      setLinkedReady(true);
       return;
     }
+    setLinkedReady(false);
     const groups = chunk(linkedKey.split(','), 30);
     const results: Record<string, InspectedEstablishment>[] = groups.map(() => ({}));
+    const seen = groups.map(() => false);
+    let remaining = groups.length;
     const unsubs = groups.map((ids, i) =>
       onSnapshot(query(collection(firestore, 'establishments'), where(documentId(), 'in', ids)), (snap) => {
         results[i] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as InspectedEstablishment]));
         setLinked(Object.assign({}, ...results));
+        if (!seen[i]) {
+          seen[i] = true;
+          remaining -= 1;
+          if (remaining === 0) setLinkedReady(true);
+        }
       }),
     );
     return () => unsubs.forEach((u) => u());
@@ -159,7 +171,7 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
   /** Asks the next scheduled import to load a county record's full history. */
   const requestBackfill = useCallback(
     async (establishmentId: string) => {
-      if (!firestore || !user || establishments[establishmentId]?.inspections.length) return;
+      if (!firestore || !user || !needsHistoryBackfill(establishments[establishmentId])) return;
       await setDoc(doc(firestore, 'backfillRequests', establishmentId), {
         requestedBy: user.uid,
         requestedAt: new Date().toISOString(),
@@ -167,6 +179,20 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
     },
     [firestore, user, establishments],
   );
+
+  // Saved restaurants whose last inspection is older than the 7-day feed never
+  // land in Firestore until we ask for their history page. Request that as soon
+  // as the linked records have loaded, including restaurants saved earlier.
+  useEffect(() => {
+    if (!firestore || !user || !linkedReady || !linkedKey) return;
+    for (const id of linkedIdsMissingHistory(linkedKey.split(','), establishments)) {
+      if (requestedBackfill.current.has(id)) continue;
+      requestedBackfill.current.add(id);
+      void requestBackfill(id).catch(() => {
+        requestedBackfill.current.delete(id);
+      });
+    }
+  }, [firestore, user, linkedReady, linkedKey, establishments, requestBackfill]);
 
   return { establishments, status: syncStatus, loading, error, search, requestBackfill };
 }
