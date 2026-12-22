@@ -17,8 +17,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#f5f5f7',
-        background_color: '#f5f5f7',
+        theme_color: '#ffffff',
+        background_color: '#ffffff',
         categories: ['food', 'health', 'lifestyle'],
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
