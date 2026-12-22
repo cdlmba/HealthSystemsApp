@@ -120,6 +120,7 @@ button.row:active { background: var(--surface-hover); }
 .row-title { font-weight: 600; font-size: var(--text-md); color: var(--text); overflow: hidden; text-overflow: ellipsis; }
 .row-title.link { color: var(--text); }
 .row-sub { color: var(--text-secondary); font-size: var(--text-sm); }
+.row-blockers { color: var(--danger); font-size: var(--text-xs); line-height: 1.4; }
 .chevron { color: var(--text-tertiary); transition: transform var(--duration-base); flex-shrink: 0; }
 .chevron-open { transform: rotate(180deg); }
 .row-detail { padding: 0 var(--space-4) var(--space-4); border-top: 1px solid var(--border); }
