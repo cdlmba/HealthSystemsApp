@@ -1,5 +1,0 @@
-# Cloudflare Pages project for Safe Diner.
-# Deploy from Git (Pages dashboard, root directory `safe-diner`) or run `npm run deploy`.
-name = "safe-diner"
-pages_build_output_dir = "./dist"
-compatibility_date = "2026-12-01"

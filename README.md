@@ -4,7 +4,7 @@
 
 # Run and deploy your AI Studio app
 
-This repository holds two separate apps: Dean Tracker at the repository root, and [Safe Diner](safe-diner/README.md) in the `safe-diner/` folder, which has its own dependencies, sign-in, app icon, and Firebase project. Both apps use the TSD CRM monochrome matte design system documented in [`DESIGN.md`](DESIGN.md).
+Safe Diner has moved to its own standalone repository: https://github.com/cdlmba/safe-diner. Dean Tracker uses the TSD CRM monochrome matte design system documented in [`DESIGN.md`](DESIGN.md).
 
 This contains everything you need to run your app locally.
 
