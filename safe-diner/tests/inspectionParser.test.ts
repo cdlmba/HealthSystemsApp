@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isLikelyRestaurant,
   mergeInspections,
+  parseEstablishmentIds,
   parseFeed,
   parseFeedDate,
   parseHistoryDate,
@@ -79,6 +80,17 @@ describe('helpers', () => {
     const merged = mergeInspections([{ ...base, date: '2026-01-01T10:00:00' }], [{ ...base, date: '2026-02-01T10:00:00' }, { ...base, date: '2026-01-01T10:00:00', result: 'Updated' }]);
     expect(merged.map((i) => i.date)).toEqual(['2026-02-01T10:00:00', '2026-01-01T10:00:00']);
     expect(merged[1].result).toBe('Updated');
+  });
+
+  it('reads backfill IDs from bare IDs and record links', () => {
+    expect(
+      parseEstablishmentIds([
+        '71291',
+        'https://www1.springfieldmo.gov/foodpermits/EstInsp.aspx?est=60000',
+        'EstInsp.aspx?est=71291',
+        'not-an-id',
+      ]),
+    ).toEqual(['71291', '60000']);
   });
 
   it('guesses which permits are restaurants', () => {

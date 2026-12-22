@@ -22,6 +22,7 @@ import {
   establishmentUrl,
   isLikelyRestaurant,
   mergeInspections,
+  parseEstablishmentIds,
   parseFeed,
   parseHistoryPage,
   type FeedItem,
@@ -141,7 +142,9 @@ async function main() {
   const jsonFile = jsonIndex === -1 ? null : args[jsonIndex + 1];
   if (jsonIndex !== -1 && !jsonFile) throw new Error('--json needs an output path.');
   const idArgs = args.filter((_, i) => jsonIndex === -1 || (i !== jsonIndex && i !== jsonIndex + 1));
-  const extraIds = idArgs.flatMap((arg) => arg.match(/\d{1,12}/g) ?? []);
+  const extraIds = parseEstablishmentIds(idArgs.map((arg) => arg.trim()));
+  const ignored = idArgs.filter((arg) => parseEstablishmentIds([arg.trim()]).length === 0);
+  if (ignored.length > 0) console.warn(`Ignoring input that isn't a county ID or record link: ${ignored.join(' ')}`);
 
   const store = jsonFile ? await jsonStore(jsonFile) : await firestoreStore();
 

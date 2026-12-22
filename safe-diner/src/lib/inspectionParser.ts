@@ -10,6 +10,19 @@ export const COUNTY_BASE_URL = 'https://www1.springfieldmo.gov/foodpermits';
 export const COUNTY_FEED_URL = `${COUNTY_BASE_URL}/rss.aspx`;
 export const establishmentUrl = (id: string) => `${COUNTY_BASE_URL}/EstInsp.aspx?est=${id}`;
 
+/**
+ * County establishment IDs from command-line or workflow input: bare IDs
+ * ("71291") or record links ("…/EstInsp.aspx?est=71291").
+ */
+export function parseEstablishmentIds(inputs: string[]): string[] {
+  const ids = inputs.flatMap((input) => {
+    const fromLinks = [...input.matchAll(/[?&]est=(\d{1,12})\b/gi)].map((m) => m[1]);
+    if (fromLinks.length > 0) return fromLinks;
+    return input.match(/^\d{1,12}$/) ? [input] : [];
+  });
+  return [...new Set(ids)];
+}
+
 export interface FeedItem {
   establishmentId: string;
   name: string;
