@@ -85,6 +85,11 @@ export function isReportThisWeek(inspection: InspectionRecord, asOf: Date) {
   return age <= 7 * DAY_MS && age >= -DAY_MS;
 }
 
+/**
+ * Weekly flags for a county record: a new report this week and any concerns in
+ * it (priority, reinspection required, repeat violations), plus a suspended or
+ * closed permit.
+ */
 export function inspectionFlags(
   establishment: Pick<InspectedEstablishment, 'inspections'> | undefined,
   asOf: Date,
@@ -92,12 +97,16 @@ export function inspectionFlags(
   const latest = establishment?.inspections[0];
   if (!latest) return [];
   const flags: InspectionFlag[] = [];
-  if (isReportThisWeek(latest, asOf)) {
+  const isNew = isReportThisWeek(latest, asOf);
+  if (isNew) {
     flags.push({ kind: 'new-report', label: 'New report this week', severity: 'info' });
   }
+  // A suspended or closed permit stays flagged until a later report replaces it.
   if (isClosedResult(latest.result)) {
     flags.push({ kind: 'closed', label: latest.result, severity: 'danger' });
   }
+  // Violation flags are weekly: older reports still count toward the health score.
+  if (!isNew) return flags;
   if (latest.priorityViolations > 0) {
     const n = latest.priorityViolations;
     flags.push({ kind: 'priority', label: `${n} priority violation${n === 1 ? '' : 's'}`, severity: 'danger' });
@@ -109,6 +118,11 @@ export function inspectionFlags(
     flags.push({ kind: 'repeat', label: 'Repeat violation', severity: 'warning' });
   }
   return flags;
+}
+
+/** True when this week's report raised a concern, as opposed to only being new. */
+export function hasNewConcern(flags: InspectionFlag[]): boolean {
+  return flags.some((f) => f.kind === 'new-report') && flags.some((f) => f.severity !== 'info');
 }
 
 export interface RankedRestaurant {

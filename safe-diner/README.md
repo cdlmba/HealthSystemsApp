@@ -82,3 +82,7 @@ All colors, type, radii, and spacing come from `src/styles/tokens.css`. The curr
 ## Health scores
 
 Each inspection starts at 100, loses 12 per priority violation and 4 per nonpriority violation, and loses 10 more when a reinspection is required; a suspended or closed result scores 0. The health score weights the last three inspections 60/25/15. Recommendations exclude restaurants below your minimum score, with a suspended or closed permit, or missing a dietary need, then rank the rest by health (45%), cuisine, budget, and dietary fit (15% each), and your rating (10%). Scores are Safe Diner's own estimate, not an official county rating.
+
+## Weekly flags
+
+Saved restaurants with a county report from the past 7 days are flagged as new, along with any priority violations, required reinspection, or repeat violations in that report. A suspended or closed permit stays flagged until a later report replaces it. Older violations no longer show as flags but still lower the health score. The This Week tab lists every new county report, and you can add a restaurant straight from it.

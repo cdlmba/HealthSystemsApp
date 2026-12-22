@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { ChevronDown, Map, Navigation, Pencil, Plus, ExternalLink } from 'lucide-react';
-import { formatInspectionDate, priceLabel, titleCase, type PreferencesDraft, type RankedRestaurant } from '../lib/restaurants';
+import {
+  formatInspectionDate,
+  hasNewConcern,
+  priceLabel,
+  titleCase,
+  type PreferencesDraft,
+  type RankedRestaurant,
+} from '../lib/restaurants';
 import { mapsDirectionsUrl, mapsEmbedUrl, mapsQuery, mapsSearchUrl } from '../lib/maps';
 import type { Restaurant } from '../types';
 import { FlagChips, ScoreBadge } from './Flags';
@@ -16,7 +23,7 @@ interface Props {
 export default function Recommendations({ ranked, preferences, onAdd, onEdit, onBrowse }: Props) {
   const recommended = ranked.filter((r) => r.recommended);
   const excluded = ranked.filter((r) => !r.recommended);
-  const flagged = ranked.filter((r) => r.flags.some((f) => f.severity !== 'info'));
+  const flagged = ranked.filter((r) => hasNewConcern(r.flags));
 
   if (ranked.length === 0) {
     return (
@@ -48,7 +55,7 @@ export default function Recommendations({ ranked, preferences, onAdd, onEdit, on
 
       {flagged.length > 0 && (
         <div className="callout callout-warning">
-          {flagged.length} saved {flagged.length === 1 ? 'restaurant has' : 'restaurants have'} new inspection concerns.
+          {flagged.length} saved {flagged.length === 1 ? 'restaurant has' : 'restaurants have'} a concerning inspection report this week.
         </div>
       )}
 
