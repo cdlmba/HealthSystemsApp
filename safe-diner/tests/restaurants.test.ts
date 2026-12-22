@@ -54,12 +54,25 @@ describe('health score', () => {
     expect(inspectionScore(inspection({ nonpriorityViolations: 1 }))).toBe(96);
     expect(inspectionScore(inspection({ result: 'Permitted with Reinspection', priorityViolations: 2 }))).toBe(66);
     expect(inspectionScore(inspection({ result: 'Suspended' }))).toBe(0);
+    expect(inspectionScore(inspection({ result: 'Suspend, Public Permit suspended due to lack of hot water.' }))).toBe(0);
   });
 
   it('weights recent inspections most and returns null without data', () => {
     expect(healthScore(establishment('1', [inspection({ priorityViolations: 2 }), inspection({}), inspection({})]))).toBe(86);
     expect(healthScore(establishment('1', []))).toBeNull();
     expect(healthScore(undefined)).toBeNull();
+  });
+
+  it('scores the newest inspections even if the stored list is unsorted', () => {
+    expect(
+      healthScore(
+        establishment('1', [
+          inspection({ date: '2026-01-01T10:00:00', priorityViolations: 2 }),
+          inspection({ date: '2026-12-16T12:00:00' }),
+          inspection({ date: '2026-06-01T10:00:00' }),
+        ]),
+      ),
+    ).toBe(96);
   });
 });
 
@@ -107,6 +120,44 @@ describe('recommendations', () => {
     expect(ranked.find((r) => r.restaurant.name === 'Dirty')!.blockers[0]).toMatch(/below your minimum/);
     expect(ranked.find((r) => r.restaurant.name === 'Closed')!.blockers).toContain('Latest county result: Suspended');
     expect(ranked.find((r) => r.restaurant.name === 'No vegan')!.blockers).toContain("Doesn't offer Vegan");
+  });
+
+  it('excludes restaurants with no health score and county suspend results', () => {
+    const ranked = rankRestaurants(
+      [
+        restaurant({ name: 'Unlinked', dietaryOptions: ['Vegan'] }),
+        restaurant({ name: 'No history', establishmentId: '9', dietaryOptions: ['Vegan'] }),
+        restaurant({ name: 'Suspended permit', establishmentId: '4', dietaryOptions: ['Vegan'] }),
+      ],
+      {
+        ...establishments,
+        '4': establishment('4', [inspection({ result: 'Suspend, Public Facility voluntarily closed due to no running water.' })]),
+        '9': establishment('9', []),
+      },
+      { ...DEFAULT_PREFERENCES, dietaryNeeds: ['Vegan'] },
+      asOf,
+    );
+    expect(ranked.every((r) => !r.recommended)).toBe(true);
+    expect(ranked.find((r) => r.restaurant.name === 'Unlinked')!.blockers[0]).toMatch(/no health score/);
+    expect(ranked.find((r) => r.restaurant.name === 'No history')!.blockers[0]).toMatch(/No inspection history/);
+    expect(ranked.find((r) => r.restaurant.name === 'Suspended permit')!.blockers).toContain(
+      'Latest county result: Suspend, Public Facility voluntarily closed due to no running water.',
+    );
+  });
+
+  it('ranks a higher personal rating above an otherwise equal restaurant', () => {
+    const ranked = rankRestaurants(
+      [
+        restaurant({ name: 'Liked', establishmentId: '1', personalRating: 5 }),
+        restaurant({ name: 'Unrated', establishmentId: '1' }),
+        restaurant({ name: 'Disliked', establishmentId: '1', personalRating: 1 }),
+      ],
+      establishments,
+      DEFAULT_PREFERENCES,
+      asOf,
+    );
+    expect(ranked.map((r) => r.restaurant.name)).toEqual(['Liked', 'Unrated', 'Disliked']);
+    expect(ranked.every((r) => r.recommended)).toBe(true);
   });
 
   it('ranks favorite cuisines and budget fits higher without hiding pricier places', () => {

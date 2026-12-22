@@ -108,6 +108,9 @@ function RestaurantRow({ item, ratings, onEdit }: RowProps) {
             {restaurant.cuisine} · {priceLabel(restaurant.priceLevel)}
             {rating ? ` · ${rating}` : ''}
           </div>
+          {!item.recommended && blockers.length > 0 && (
+            <div className="row-blockers">{blockers.join(' · ')}</div>
+          )}
           <FlagChips flags={flags} />
         </div>
         <ChevronDown size={18} className={`chevron${open ? ' chevron-open' : ''}`} />
