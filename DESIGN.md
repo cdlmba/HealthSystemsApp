@@ -1,6 +1,6 @@
 # Design system
 
-HealthSystemsApp uses the Apple-style monochrome matte system from [cdlmba/tsd-crm](https://github.com/cdlmba/tsd-crm) (`src/app/globals.css` and `DESIGN.md` there). Safe Diner's [`safe-diner/src/styles/tokens.css`](safe-diner/src/styles/tokens.css) and [`app.css`](safe-diner/src/styles/app.css) are the reference implementation in plain CSS. The root app still uses its dark green and gold theme until it is ported (CHR-395).
+HealthSystemsApp uses the Apple-style monochrome matte system from [cdlmba/tsd-crm](https://github.com/cdlmba/tsd-crm) (`src/app/globals.css` and `DESIGN.md` there). Safe Diner implements it in plain CSS in [`safe-diner/src/styles/tokens.css`](safe-diner/src/styles/tokens.css) and [`app.css`](safe-diner/src/styles/app.css). Dean Tracker, the root app, implements it with Tailwind v4 in [`src/index.css`](src/index.css).
 
 ## Rules
 
@@ -66,29 +66,23 @@ TSD CRM defaults to dark on `:root`, overrides with `html[data-theme="light"]`, 
 - **Sheet:** `--scrim` backdrop, `--surface-elevated` panel with a 24px top radius and `--shadow-elevated`, a 17px semibold title, and a hairline under the header. Pad the bottom for the safe area.
 - **Focus:** a global `:focus-visible` outline, 2px `--focus-ring` with a 2px offset.
 
-## Porting to the root app
+## Root app (Dean Tracker)
 
-The root app uses Tailwind v4 and shadcn, like TSD CRM. Copy the palettes above into `src/index.css` and map them with TSD CRM's `@theme inline` block:
+Dean Tracker uses Tailwind v4 and shadcn, like TSD CRM, and keeps TSD CRM's variable names (`--text-primary`, `--text-muted`, `--border-hover`, `--cta-bg`, `--cta-bg-hover`, `--cta-fg`, and `--shadow-elevated-value` for the floating shadow) so they don't collide with shadcn's `--accent` and `--border`. Like TSD CRM, dark is the default on `:root`; the header toggle adds a `light` class to `<html>` and updates the `theme-color` meta tag.
 
-```css
-@theme inline {
-  --color-canvas: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-elevated: var(--surface-elevated);
-  --color-surface-subtle: var(--surface-subtle);
-  --color-field: var(--field-bg);
-  --color-hairline: var(--border);
-  --color-hairline-strong: var(--border-hover);
-  --color-ink: var(--text-primary);
-  --color-ink-secondary: var(--text-secondary);
-  --color-ink-muted: var(--text-muted);
-  --color-cta: var(--cta-bg);
-  --color-cta-hover: var(--cta-bg-hover);
-  --color-cta-fg: var(--cta-fg);
-  --color-danger: var(--danger);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-}
-```
+[`src/index.css`](src/index.css) maps the palette to Tailwind colors, so components use classes rather than raw variables:
 
-That block uses TSD CRM's variable names. Either use those names in the root app or rename the right-hand sides to Safe Diner's.
+| Class suffix | Variable |
+| --- | --- |
+| `canvas` | `--bg` |
+| `surface`, `surface-elevated`, `surface-subtle`, `surface-hover` | matching `--surface*` |
+| `field` | `--field-bg` |
+| `hairline`, `hairline-strong` | `--border`, `--border-hover` |
+| `ink`, `ink-secondary`, `ink-muted` | `--text-primary`, `--text-secondary`, `--text-muted` |
+| `cta`, `cta-hover`, `cta-fg` | `--cta-bg`, `--cta-bg-hover`, `--cta-fg` |
+| `danger`, `success`, `warning` | matching status colors |
+| `segment-active`, `scrim` | matching variables |
+
+`shadow-elevated` is the floating-layer shadow. The shadcn variables (`--primary`, `--card`, `--muted`, and the rest) point at these tokens, so shadcn primitives follow the system. Radii use Tailwind's defaults: `rounded-lg` 8px, `rounded-xl` 12px, `rounded-2xl` 16px, `rounded-3xl` 24px.
+
+Shared classes in `src/index.css` cover the app's recurring patterns: `tsd-card` and `metric-card` (cards), `section-header` (group titles), `bottom-nav` (tab bar), `gym-input` (large number field), `rir-btn`, `day-chip`, and `bool-btn` (chips).

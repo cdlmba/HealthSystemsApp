@@ -32,16 +32,16 @@ export class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="h-[100dvh] w-screen flex flex-col items-center justify-center p-4 bg-[var(--tsd-surface)] text-[var(--tsd-forest-text)]">
-          <AlertTriangle className="w-16 h-16 text-[var(--tsd-danger)] mb-4" />
-          <h1 className="tsd-serif text-2xl font-bold mb-2">Something went wrong.</h1>
-          <p className="text-center mb-6 text-[var(--tsd-moss)] max-w-md">
+        <div className="h-[100dvh] w-screen flex flex-col items-center justify-center p-4 bg-surface text-cta-fg">
+          <AlertTriangle className="w-16 h-16 text-danger mb-4" />
+          <h1 className="text-2xl font-semibold mb-2">Something went wrong.</h1>
+          <p className="text-center mb-6 text-ink-muted max-w-md">
             An unexpected error occurred in the application. Our team has been notified.
           </p>
           <div className="flex gap-4">
             <Button
+              size="lg"
               onClick={() => window.location.reload()}
-              className="bg-[var(--tsd-forest)] text-[var(--tsd-forest-text)] hover:bg-[var(--tsd-forest)]/90"
             >
               Refresh Page
             </Button>
@@ -51,7 +51,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 localStorage.clear();
                 window.location.reload();
               }}
-              className="border-[var(--tsd-danger)] text-[var(--tsd-danger)] hover:bg-[var(--tsd-danger)]/10"
+              className="border-danger text-danger hover:bg-danger/10"
             >
               Clear Data & Reload
             </Button>
