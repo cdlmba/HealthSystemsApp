@@ -1,0 +1,72 @@
+name: Safe Diner Firestore rules
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - safe-diner/firestore.rules
+      - safe-diner/firebase.json
+      - .github/workflows/safe-diner-firestore-rules.yml
+  pull_request:
+    paths:
+      - safe-diner/firestore.rules
+      - safe-diner/firebase.json
+      - safe-diner/tests/rules/**
+      - .github/workflows/safe-diner-firestore-rules.yml
+  workflow_dispatch:
+
+concurrency:
+  group: safe-diner-firestore-rules-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: safe-diner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: safe-diner/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Test security rules in the Firestore emulator
+        run: npm run test:rules
+
+  deploy:
+    # Publish only from main (on merge or a manual run), after the rules tests pass.
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: safe-diner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: safe-diner/package-lock.json
+      - run: npm ci
+      - name: Write Firebase credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.SAFE_DINER_FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Add the SAFE_DINER_FIREBASE_SERVICE_ACCOUNT repository secret (a Firebase service account JSON key)."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/firebase-service-account.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$key" >> "$GITHUB_ENV"
+          echo "FIREBASE_PROJECT_ID=$(node -p "require('$key').project_id")" >> "$GITHUB_ENV"
+      - name: Deploy Firestore security rules
+        run: npm run deploy:rules -- --project "$FIREBASE_PROJECT_ID"

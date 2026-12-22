@@ -29,6 +29,15 @@ service cloud.firestore {
              (!('notes' in d) || (d.notes is string && d.notes.size() <= 2000));
     }
 
+    function validRating(d, ratingId) {
+      return d.keys().hasOnly(['establishmentId', 'userId', 'rating', 'updatedAt']) &&
+             d.userId == request.auth.uid &&
+             d.establishmentId is string && d.establishmentId.matches('^[0-9]{1,12}$') &&
+             ratingId == d.establishmentId + '_' + request.auth.uid &&
+             d.rating is int && d.rating >= 1 && d.rating <= 5 &&
+             d.updatedAt is string;
+    }
+
     function validPreferences(d, uid) {
       return d.keys().hasOnly(['userId', 'favoriteCuisines', 'maxPriceLevel', 'dietaryNeeds', 'minHealthScore', 'updatedAt']) &&
              d.userId == uid &&
@@ -51,6 +60,14 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.userId == request.auth.uid && validRestaurant(request.resource.data);
     }
 
+    // One shared rating per diner per county record, readable by all diners for averages
+    match /ratings/{ratingId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && validRating(request.resource.data, ratingId);
+      allow delete: if signedIn() && ratingId.matches('^[0-9]{1,12}_.+$') &&
+                    ratingId == ratingId.split('_')[0] + '_' + request.auth.uid;
+    }
+
     // Each diner's cuisine, budget, and dietary preferences
     match /diningPreferences/{userId} {
       allow read, delete: if isOwner(userId);
@@ -66,9 +83,10 @@ service cloud.firestore {
       allow read: if signedIn();
     }
 
-    // Ask the next import to load a county record's full history
+    // Ask the next import to load a county record's full history. Another diner
+    // may have already asked for the same record, which makes the write an update.
     match /backfillRequests/{establishmentId} {
-      allow create: if signedIn() &&
+      allow create, update: if signedIn() &&
                     establishmentId.matches('^[0-9]{1,12}$') &&
                     request.resource.data.keys().hasOnly(['requestedBy', 'requestedAt']) &&
                     request.resource.data.requestedBy == request.auth.uid &&

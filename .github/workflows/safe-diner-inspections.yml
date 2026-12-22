@@ -28,6 +28,14 @@ jobs:
     # Scheduled runs start once the repository variable SAFE_DINER_SYNC_ENABLED is "true".
     if: github.event_name == 'workflow_dispatch' || vars.SAFE_DINER_SYNC_ENABLED == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      ALERT_LABEL: safe-diner-import
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     defaults:
       run:
         working-directory: safe-diner
@@ -44,7 +52,9 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.SAFE_DINER_FIREBASE_SERVICE_ACCOUNT }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "::error::Add the SAFE_DINER_FIREBASE_SERVICE_ACCOUNT repository secret (a Firebase service account JSON key)."
+            message="Add the SAFE_DINER_FIREBASE_SERVICE_ACCOUNT repository secret (a Firebase service account JSON key)."
+            echo "::error::$message"
+            echo "$message" > "$RUNNER_TEMP/inspection-import-error.txt"
             exit 1
           fi
       - name: Sync county inspections into Firestore
@@ -52,4 +62,29 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.SAFE_DINER_FIREBASE_SERVICE_ACCOUNT }}
           ESTABLISHMENT_IDS: ${{ inputs.establishment_ids }}
           REFRESH_ALL: ${{ inputs.refresh_all && '--all' || '' }}
+          IMPORT_ERROR_FILE: ${{ runner.temp }}/inspection-import-error.txt
         run: npm run inspections:sync -- $REFRESH_ALL $ESTABLISHMENT_IDS
+      # Alert: open (or comment on) one issue per outage so watchers get notified,
+      # and close it once an import succeeds again.
+      - name: Open the import failure alert
+        if: failure()
+        env:
+          ERROR_FILE: ${{ runner.temp }}/inspection-import-error.txt
+        run: |
+          reason="$(cat "$ERROR_FILE" 2>/dev/null || true)"
+          if [ -z "$reason" ]; then reason="The job failed before the import finished. See the run log."; fi
+          body="$(printf '%s\n\nInspection data and weekly flags will not update until this is fixed.\n\nRun: %s\n\nThis issue closes automatically after the next successful import.' "$reason" "$RUN_URL")"
+          gh label create "$ALERT_LABEL" --color D93F0B --description "Safe Diner inspection import failures" --force
+          existing="$(gh issue list --label "$ALERT_LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "Safe Diner inspection import failed" --label "$ALERT_LABEL" --body "$body"
+          fi
+      - name: Close the import failure alert
+        if: success()
+        run: |
+          open="$(gh issue list --label "$ALERT_LABEL" --state open --json number --jq '.[].number' 2>/dev/null || true)"
+          for number in $open; do
+            gh issue close "$number" --comment "The inspection import succeeded again: $RUN_URL"
+          done

@@ -20,7 +20,7 @@ Without a Firebase config the app runs in **demo mode**: restaurants are saved i
 
 1. Create a Firebase project for Safe Diner, add a web app, and enable **Google** sign-in (Authentication) and **Cloud Firestore**.
 2. Copy `.env.example` to `.env.local` and fill in the web app config. Add the same `VITE_FIREBASE_*` values wherever the app is built and hosted.
-3. Deploy the security rules: `npx firebase-tools deploy --only firestore:rules --project <project-id>`.
+3. Deploy the security rules (see [Firestore security rules](#firestore-security-rules)).
 4. Add your Cloudflare Pages domains (e.g. `safe-diner.pages.dev` and any custom domain) under Authentication → Settings → **Authorized domains**.
 
 ## Install as an app (PWA)
@@ -46,15 +46,29 @@ To deploy by hand instead: `npx wrangler login`, then `npm run deploy` (uses `wr
 
 Inspection data doesn't require redeploys: the app reads it from Firestore, which the import job updates.
 
+### Firestore security rules
+
+`firestore.rules` lets each diner read and write only their own restaurants and preferences, lets signed-in diners read county inspection data and request backfills, and denies everything else.
+
+The GitHub Actions workflow `.github/workflows/safe-diner-firestore-rules.yml` tests the rules in the Firestore emulator on pull requests that change them, and deploys them to production when they change on main. It uses the `SAFE_DINER_FIREBASE_SERVICE_ACCOUNT` secret from the inspection import, and deploys to that key's project. The service account needs the **Firebase Rules Admin** role (Google Cloud console → IAM). Run the workflow manually to publish the current rules.
+
+To test or deploy them yourself (the emulator needs Java 21+):
+
+```bash
+npm run test:rules
+npx firebase login && npm run deploy:rules -- --project <project-id>
+```
+
 ### Firestore collections
 
 | Collection | Written by | Contents |
 | --- | --- | --- |
 | `restaurants/{id}` | Each diner | Saved restaurant, linked county record, cuisine, price, dietary options, rating, notes |
+| `ratings/{countyId}_{uid}` | Each diner | Their 1-5 rating for a county record, readable by all signed-in diners to compute averages |
 | `diningPreferences/{uid}` | Each diner | Favorite cuisines, max budget, dietary needs, minimum health score |
 | `establishments/{countyId}` | Import job | County record with its recent inspections |
 | `inspectionSync/status` | Import job | Last sync time and counts |
-| `backfillRequests/{countyId}` | Diners (create only) | Asks the next import to load a record's full history |
+| `backfillRequests/{countyId}` | Diners (create or re-request) | Asks the next import to load a record's full history |
 
 ## Inspection import
 
@@ -67,7 +81,9 @@ The GitHub Actions workflow `.github/workflows/safe-diner-inspections.yml` runs 
 3. Set the repository variable `SAFE_DINER_SYNC_ENABLED` to `true`.
 4. Run the workflow once manually to seed data. You can pass county IDs or record links to backfill specific restaurants, or check **Re-sync every establishment** to refresh everything already stored.
 
-The job fails when the feed can't be read or parsed, or when most history pages fail, so GitHub's failed-workflow notifications act as the alert.
+The job fails when the feed can't be read, has or parses no reports, or when most history pages fail to load or parse (for example after a change to the county's site). A failed run opens a GitHub issue labeled `safe-diner-import` (or comments on the open one), which notifies repository watchers, and the next successful run closes it. A failed run doesn't overwrite `inspectionSync/status`, so the app keeps showing when data was last updated.
+
+GitHub pauses scheduled workflows after 60 days without repository activity and emails the repository owner; re-enable it from the Actions tab.
 
 Run it locally with `FIREBASE_SERVICE_ACCOUNT='<json>' npm run inspections:sync -- [--all] [ids...]`.
 
@@ -78,6 +94,10 @@ Run it locally with `FIREBASE_SERVICE_ACCOUNT='<json>' npm run inspections:sync 
 ## Design
 
 All colors, type, radii, and spacing come from `src/styles/tokens.css`. The current values are placeholders until the TSD CRM design system is ported.
+
+## Ratings
+
+Each diner rates their saved restaurants from 1 to 5. When a restaurant is linked to a county record, Safe Diner also saves that rating to `ratings/` so the app can show the average across all diners next to your own. Restaurants without a county link only show your rating. In demo mode you're the only diner, so the average is your own rating.
 
 ## Health scores
 
