@@ -65,10 +65,11 @@ npx firebase login && npm run deploy:rules -- --project <project-id>
 | --- | --- | --- |
 | `restaurants/{id}` | Each diner | Saved restaurant, linked county record, cuisine, price, dietary options, rating, notes |
 | `ratings/{countyId}_{uid}` | Each diner | Their 1-5 rating for a county record, readable by all signed-in diners to compute averages |
-| `diningPreferences/{uid}` | Each diner | Favorite cuisines, max budget, dietary needs, minimum health score |
+| `diningPreferences/{uid}` | Each diner | Favorite cuisines, max budget, dietary needs, minimum health score, flag alert settings |
 | `establishments/{countyId}` | Import job | County record with its recent inspections |
 | `inspectionSync/status` | Import job | Last sync time and counts |
 | `backfillRequests/{countyId}` | Diners (create or re-request) | Asks the next import to load a record's full history when a saved restaurant is linked |
+| `flagAlertDeliveries/{uid}_{countyId}` | Import job | Records delivered flag alerts so diners aren't notified twice for the same report |
 
 ## Inspection import
 
@@ -106,3 +107,13 @@ Each inspection starts at 100, loses 12 per priority violation and 4 per nonprio
 ## Weekly flags
 
 Saved restaurants with a county report from the past 7 days are flagged as new, along with any priority violations, required reinspection, or repeat violations in that report. A suspended or closed permit stays flagged until a later report replaces it. Older violations no longer show as flags but still lower the health score. The This Week tab lists every new county report, and you can add a restaurant straight from it.
+
+### Flag alerts
+
+After each successful Firestore sync, `scripts/notify-flags.ts` checks saved restaurants for new concerning flags (priority violations, required reinspection, repeat violations, or suspended/closed permits). To enable server-side delivery in GitHub Actions:
+
+- **Email (Resend):** set repository secret `SAFE_DINER_RESEND_API_KEY` and repository variable `SAFE_DINER_ALERT_FROM_EMAIL` (e.g. `Safe Diner <alerts@yourdomain.com>`).
+- **Webhook:** set repository secret `SAFE_DINER_ALERT_WEBHOOK_URL` to receive a JSON payload (`event: "safe_diner.flag_alert"`) for each user with new flags.
+- **App link:** optionally set repository variable `SAFE_DINER_APP_URL` so alert emails link back to Safe Diner.
+
+Diners can toggle email alerts, set an optional override email, or enable browser/PWA notifications under **Preferences → Flag alerts**.

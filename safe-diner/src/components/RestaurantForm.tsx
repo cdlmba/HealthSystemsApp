@@ -63,8 +63,20 @@ export default function RestaurantForm({
       setResults([]);
       return;
     }
-    const t = setTimeout(() => search(lookup).then(setResults).catch(() => setResults([])), 250);
-    return () => clearTimeout(t);
+    let cancelled = false;
+    const t = setTimeout(() => {
+      search(lookup)
+        .then((next) => {
+          if (!cancelled) setResults(next);
+        })
+        .catch(() => {
+          if (!cancelled) setResults([]);
+        });
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [lookup, search]);
 
   const link = (e: InspectedEstablishment) => {
@@ -128,7 +140,18 @@ export default function RestaurantForm({
                   />
                 </label>
                 {typedId && (
-                  <button className="result" onClick={() => setDraft({ ...draft, establishmentId: typedId })}>
+                  <button
+                    className="result"
+                    onClick={() => {
+                      if (establishments[typedId]) {
+                        link(establishments[typedId]);
+                      } else {
+                        setDraft((d) => ({ ...d, establishmentId: typedId }));
+                        setLookup('');
+                        setResults([]);
+                      }
+                    }}
+                  >
                     Link county record #{typedId}
                   </button>
                 )}

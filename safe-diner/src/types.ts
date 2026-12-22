@@ -85,6 +85,8 @@ export interface DiningPreferences {
   maxPriceLevel: PriceLevel;
   dietaryNeeds: string[];
   minHealthScore: number; // 0-100
+  flagAlertsEnabled?: boolean;
+  alertEmail?: string;
   updatedAt: string; // ISO
 }
 

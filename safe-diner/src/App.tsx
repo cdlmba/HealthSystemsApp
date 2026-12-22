@@ -6,6 +6,7 @@ import { useOnline } from './lib/hooks/useOnline';
 import { useInspections } from './lib/hooks/useInspections';
 import { RatingSyncError, useRestaurants, type RestaurantDraft } from './lib/hooks/useRestaurants';
 import { useRatings } from './lib/hooks/useRatings';
+import { useFlagNotifications } from './lib/hooks/useFlagNotifications';
 import { isFirebaseConfigured } from './lib/firebase';
 import { rankRestaurants } from './lib/restaurants';
 import type { InspectedEstablishment, Restaurant } from './types';
@@ -42,6 +43,13 @@ export default function App() {
   const asOf = useMemo(
     () => (inspections.status ? new Date(inspections.status.updatedAt) : new Date()),
     [inspections.status],
+  );
+  const flagNotifications = useFlagNotifications(
+    user,
+    restaurants,
+    inspections.establishments,
+    asOf,
+    inspections.loading,
   );
   const ranked = useMemo(
     () => rankRestaurants(restaurants, inspections.establishments, preferences, asOf),
@@ -133,6 +141,13 @@ export default function App() {
         {tab === 'preferences' && (
           <Preferences
             preferences={preferences}
+            userEmail={user.email ?? undefined}
+            browserAlerts={{
+              supported: flagNotifications.browserSupported,
+              permission: flagNotifications.permission,
+              enabled: flagNotifications.browserAlertsEnabled,
+              onToggle: flagNotifications.toggleBrowserAlerts,
+            }}
             onSave={async (draft) => {
               try {
                 await savePreferences(draft);

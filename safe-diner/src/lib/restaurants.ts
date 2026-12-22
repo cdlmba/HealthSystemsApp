@@ -27,6 +27,7 @@ export const DEFAULT_PREFERENCES: PreferencesDraft = {
   maxPriceLevel: 4,
   dietaryNeeds: [],
   minHealthScore: 70,
+  flagAlertsEnabled: true,
 };
 
 export type FlagSeverity = 'info' | 'warning' | 'danger';
