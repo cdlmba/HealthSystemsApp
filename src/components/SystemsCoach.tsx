@@ -357,29 +357,29 @@ What specific protocol adjustments do you need help with?`;
       {/* Sidebar Command Console */}
       <div className="lg:col-span-1 flex flex-col gap-6">
         {/* Coach Header Emblem */}
-        <div className="tsd-card p-6 flex flex-col gap-4">
+        <div className="geometric-card p-6 flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-surface-subtle border border-hairline">
-              <span className="font-semibold text-ink text-xl">Ω</span>
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-[var(--surface-subtle)] border border-[var(--border)]">
+              <span className="font-semibold text-[var(--text-primary)] text-xl font-mono">Ω</span>
             </div>
             <div>
-              <h3 className="font-semibold text-[17px] leading-tight text-ink">Systems Coach</h3>
-              <p className="text-[13px] text-ink-muted mt-0.5"><span className="text-success">Online</span> · Direct diagnostics</p>
+              <h3 className="font-semibold tracking-tight text-[17px] leading-tight text-[var(--text-primary)]">Systems Coach</h3>
+              <p className="text-[13px] text-[var(--text-muted)] mt-0.5">Online · Direct diagnostics</p>
             </div>
           </div>
-          <p className="text-sm italic border-l-2 border-hairline-strong pl-3 py-1 text-ink-secondary leading-relaxed">
+          <p className="text-[15px] italic text-[var(--text-secondary)] leading-relaxed">
             "Measure → Adjust → Improve. No-BS accountability for Christopher's Dean Tracker."
           </p>
         </div>
 
         {/* Real-time System Alerts */}
         <div className="geometric-card p-5 flex flex-col gap-4">
-          <div className="flex items-center justify-between border-b border-hairline pb-2">
-            <span className="text-xs font-semibold text-ink-secondary flex items-center gap-2">
-              <ShieldAlert className="w-3.5 h-3.5 text-ink-secondary" />
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <span className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-2">
+              <ShieldAlert className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
               Active System Variances
             </span>
-            <span className="text-xs text-ink-muted tabular-nums">
+            <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
               {systemAlerts.length} Warnings
             </span>
           </div>
@@ -387,21 +387,22 @@ What specific protocol adjustments do you need help with?`;
           <div className="flex flex-col gap-3 min-h-[120px]">
             {systemAlerts.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-6 text-center">
-                <CheckCircle2 className="w-8 h-8 text-success mb-2" strokeWidth={1.75} />
-                <span className="text-xs font-semibold text-success">Perfect Execution Mode</span>
-                <span className="text-xs text-ink-muted mt-1">Zero leaks detected in your Dean Tracker.</span>
+                <CheckCircle2 className="w-8 h-8 text-[var(--success)] mb-2 animate-bounce" />
+                <span className="text-xs font-bold text-[var(--success)]">Perfect Execution Mode</span>
+                <span className="text-[10px] text-[var(--text-muted)] mt-1">Zero leaks detected in your Dean Tracker.</span>
               </div>
             ) : (
               systemAlerts.map((alert, idx) => (
-                <div key={idx} className="p-3 rounded-xl border border-hairline bg-surface-subtle flex items-start gap-2.5">
+                <div key={idx} className="p-3 rounded border border-[var(--border)] bg-[var(--surface-subtle)] flex items-start gap-2.5">
+                  <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                    alert.severity === 'critical' ? 'bg-[var(--danger)] animate-ping' : alert.severity === 'high' ? 'bg-[var(--warning)]' : 'bg-[var(--warning)]'
+                  }`} />
                   <div className="flex-1">
-                    <div className="flex justify-between items-center gap-2 text-[15px] font-semibold text-ink">
+                    <div className="flex justify-between items-center text-[10px] font-semibold uppercase tracking-wider text-[var(--danger)]">
                       <span>{alert.issue}</span>
-                      <span className="text-xs font-normal text-ink-muted">
-                        <span className={alert.severity === 'moderate' ? 'text-warning' : 'text-danger'}>{alert.severity}</span> · {alert.pillar}
-                      </span>
+                      <span className="font-medium lowercase text-[var(--danger)] px-1 rounded">{alert.pillar}</span>
                     </div>
-                    <p className="text-[13px] text-ink-secondary mt-1 leading-normal">{alert.detail}</p>
+                    <p className="text-[11px] text-[var(--text-secondary)] mt-1 font-medium leading-normal">{alert.detail}</p>
                   </div>
                 </div>
               ))
@@ -411,52 +412,55 @@ What specific protocol adjustments do you need help with?`;
 
         {/* Accountability Milestones */}
         <div className="geometric-card p-5 flex flex-col gap-4">
-          <div className="flex items-center justify-between border-b border-hairline pb-2">
-            <span className="text-xs font-semibold text-ink-secondary flex items-center gap-2">
-              <TrendingUp className="w-3.5 h-3.5 text-ink-secondary" />
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <span className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-2">
+              <TrendingUp className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
               Target Checklist Metrics
             </span>
-            <span className="text-xs font-semibold text-ink-muted">Active Cycle</span>
+            <span className="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Active Cycle</span>
           </div>
           
           <div className="flex flex-col gap-2.5">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-ink-secondary">Eating Window (5+ days)</span>
-              <span className={`font-semibold text-xs tabular-nums ${eatingWindowCount >= 5 ? 'text-success' : 'text-ink-secondary'}`}>{eatingWindowCount}/7</span>
+              <span className="font-semibold text-[var(--text-secondary)]">Eating Window (5+ days)</span>
+              <span className={`font-bold px-1.5 py-0.5 rounded text-[10px] ${eatingWindowCount >= 5 ? 'text-[var(--success)]' : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]'}`}>{eatingWindowCount}/7</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-ink-secondary">Gym Cadence (3 days)</span>
-              <span className={`font-semibold text-xs tabular-nums ${gymDays >= 3 ? 'text-success' : 'text-ink-secondary'}`}>{gymDays}/3</span>
+              <span className="font-semibold text-[var(--text-secondary)]">Gym Cadence (3 days)</span>
+              <span className={`font-bold px-1.5 py-0.5 rounded text-[10px] ${gymDays >= 3 ? 'text-[var(--success)]' : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]'}`}>{gymDays}/3</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-ink-secondary">Writing Margin (2.5kw)</span>
-              <span className={`font-semibold text-xs tabular-nums ${writingOutput >= 2500 ? 'text-success' : 'text-ink-secondary'}`}>{writingOutput}w</span>
+              <span className="font-semibold text-[var(--text-secondary)]">Writing Margin (2.5kw)</span>
+              <span className={`font-bold px-1.5 py-0.5 rounded text-[10px] ${writingOutput >= 2500 ? 'text-[var(--success)]' : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]'}`}>{writingOutput}w</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-ink-secondary">80/10/10 Audit Check (7)</span>
-              <span className={`font-semibold text-xs tabular-nums ${financialDays >= 7 ? 'text-success' : 'text-ink-secondary'}`}>{financialDays}/7</span>
+              <span className="font-semibold text-[var(--text-secondary)]">80/10/10 Audit Check (7)</span>
+              <span className={`font-bold px-1.5 py-0.5 rounded text-[10px] ${financialDays >= 7 ? 'text-[var(--success)]' : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]'}`}>{financialDays}/7</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-ink-secondary">Spiritual Rhythm (7 days)</span>
-              <span className={`font-semibold text-xs tabular-nums ${spiritualDays >= 7 ? 'text-success' : 'text-ink-secondary'}`}>{spiritualDays}/7</span>
+              <span className="font-semibold text-[var(--text-secondary)]">Spiritual Rhythm (7 days)</span>
+              <span className={`font-bold px-1.5 py-0.5 rounded text-[10px] ${spiritualDays >= 7 ? 'text-[var(--success)]' : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]'}`}>{spiritualDays}/7</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Main Interactive AI Terminal */}
-      <div className="lg:col-span-2 geometric-card flex flex-col h-[580px] relative">
+      <div className="lg:col-span-2 geometric-card flex flex-col h-[580px] bg-[var(--bg)] border-[var(--border)]  relative">
         {/* Terminal Header */}
-        <div className="h-14 border-b border-hairline px-4 flex items-center justify-between shrink-0">
+        <div className="h-12 border-b border-[var(--border)] px-4 flex items-center justify-between shrink-0 bg-[var(--surface)]">
           <div className="flex items-center gap-2">
-            <Terminal className="text-ink-muted w-4 h-4" strokeWidth={1.75} />
-            <span className="text-[17px] font-semibold text-ink">Coach</span>
+            <Terminal className="text-[var(--text-muted)] w-4 h-4" />
+            <span className="font-mono text-xs font-medium text-[var(--text-secondary)]">dean_tracker_COACH_CLI_v1.08</span>
           </div>
-          <span className="text-xs text-success">Online</span>
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            <span className="text-[12px] text-[var(--text-muted)]">Ready</span>
+          </div>
         </div>
 
         {/* Message Log */}
-        <div className="flex-1 p-4 overflow-y-auto text-[15px] flex flex-col gap-4">
+        <div className="flex-1 p-4 overflow-y-auto font-mono text-xs flex flex-col gap-4 bg-[var(--bg)]">
           <AnimatePresence initial={false}>
             {messages.map((msg, i) => (
               <motion.div
@@ -465,16 +469,16 @@ What specific protocol adjustments do you need help with?`;
                 animate={{ opacity: 1, y: 0 }}
                 className={`flex flex-col max-w-[85%] ${msg.role === 'user' ? 'self-end items-end' : 'self-start items-start'}`}
               >
-                <div className="text-xs text-ink-muted mb-1 flex gap-1.5 tabular-nums">
-                  <span>{msg.role === 'user' ? 'You' : 'Coach'}</span>
-                  <span>·</span>
+                <div className="text-[9px] text-[var(--text-secondary)] mb-1 flex gap-2">
+                  <span>{msg.role === 'user' ? 'CHRISTOPHER' : 'SYSTEMS_COACH'}</span>
+                  <span>•</span>
                   <span>{format(msg.timestamp, 'HH:mm:ss')}</span>
                 </div>
                 <div
-                  className={`px-4 py-3 rounded-2xl leading-relaxed whitespace-pre-wrap ${
+                  className={`p-3 rounded-lg leading-relaxed whitespace-pre-wrap ${
                     msg.role === 'user'
-                      ? 'bg-cta text-cta-fg rounded-tr-md'
-                      : 'bg-surface-elevated text-ink border border-hairline rounded-tl-md'
+                      ? 'bg-[var(--cta-bg)] text-[var(--cta-fg)] rounded-tr-none'
+                      : 'bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border)] rounded-tl-none font-medium'
                   }`}
                 >
                   {msg.text}
@@ -488,11 +492,11 @@ What specific protocol adjustments do you need help with?`;
                 animate={{ opacity: 1 }}
                 className="self-start flex flex-col items-start max-w-[80%]"
               >
-                <div className="text-xs text-ink-muted mb-1">Coach is thinking…</div>
-                <div className="bg-surface-elevated border border-hairline rounded-2xl rounded-tl-md px-4 py-3 flex gap-1.5">
-                  <span className="w-1.5 h-1.5 bg-ink-muted rounded-full animate-bounce"></span>
-                  <span className="w-1.5 h-1.5 bg-ink-muted rounded-full animate-bounce delay-75"></span>
-                  <span className="w-1.5 h-1.5 bg-ink-muted rounded-full animate-bounce delay-150"></span>
+                <div className="text-[9px] text-[var(--text-secondary)] mb-1">SYSTEMS_COACH is analyzing telemetry...</div>
+                <div className="bg-[var(--bg)] border border-[var(--border)] rounded-lg p-4 font-mono text-[11px] leading-relaxed text-[var(--text-primary)] max-h-[300px] overflow-y-auto">
+                  <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce"></span>
+                  <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce delay-75"></span>
+                  <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce delay-150"></span>
                 </div>
               </motion.div>
             )}
@@ -501,17 +505,23 @@ What specific protocol adjustments do you need help with?`;
         </div>
 
         {/* Terminal Input Box */}
-        <form onSubmit={sendMessage} className="border-t border-hairline flex items-center gap-2 p-3 shrink-0">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about window adherence or gym advice…"
-            className="flex-1 h-11 px-4 rounded-xl bg-field border border-hairline-strong text-base text-ink placeholder:text-ink-muted focus:outline-none focus:border-ink-muted focus:ring-2 focus:ring-hairline transition-colors"
-          />
-          <Button type="submit" size="lg" className="gap-1.5 px-4">
-            <Send className="w-4 h-4" />
-            Send
+        <form onSubmit={sendMessage} className="h-16 bg-[var(--bg)] border-t border-[var(--border)] flex items-center p-3 shrink-0">
+          <div className="flex-1 flex items-center gap-2 rounded-[12px] px-3 py-1.5 bg-[var(--field-bg)] border border-[var(--border-hover)]">
+            <span className="text-[var(--text-muted)] font-medium font-mono text-sm shrink-0">$</span>
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask coach: 'how is my window adherence?' or 'give me gym advice'..."
+              className="flex-1 bg-transparent text-[var(--text-primary)] focus:outline-none font-mono text-xs"
+            />
+          </div>
+          <Button
+            type="submit"
+            className="ml-3 gap-1.5"
+          >
+            <Send className="w-3.5 h-3.5" />
+            EXEC
           </Button>
         </form>
       </div>

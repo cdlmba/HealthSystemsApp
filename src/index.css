@@ -4,33 +4,28 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Dean Tracker design tokens: the TSD CRM "Apple monochrome matte" system
- * (cdlmba/tsd-crm src/app/globals.css). See DESIGN.md at the repo root for
- * the rules behind these values. Variable names follow TSD CRM.
- *
- * Like TSD CRM, dark is the default on :root and light is an override,
- * toggled by the `light` class on <html> (see useTheme).
- *
- * Radii use Tailwind's defaults, as TSD CRM does: rounded-lg (8px) search
- * fields and segments, rounded-xl (12px) buttons, fields and inset panels,
- * rounded-2xl (16px) cards and grouped lists, rounded-3xl (24px) sheets.
+ * Apple monochrome matte system from cdlmba/tsd-crm
+ * (src/app/globals.css and DESIGN.md), ported for Dean Tracker.
+ * Dark is the default on :root; html[data-theme="light"] overrides.
+ * Geist is listed first but never loaded, so the stack falls through
+ * to the system font (SF Pro on Apple devices).
  */
 
-@custom-variant dark (&:where(html:not(.light), html:not(.light) *));
+@custom-variant dark (&:not([data-theme="light"] *));
+
+@theme {
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 
 @theme inline {
-  /* Typography. Geist is listed first but never loaded, so the stack falls
-     through to the system font (SF Pro on Apple devices). No web fonts. */
+  --font-heading: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  /* TSD CRM semantic colors */
   --color-canvas: var(--bg);
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
   --color-surface-subtle: var(--surface-subtle);
-  --color-surface-hover: var(--surface-hover);
   --color-field: var(--field-bg);
   --color-hairline: var(--border);
   --color-hairline-strong: var(--border-hover);
@@ -43,11 +38,6 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-segment-active: var(--segment-active);
-  --color-scrim: var(--scrim);
-  --shadow-elevated: var(--shadow-elevated-value);
-
-  /* shadcn/ui bridge */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -79,9 +69,15 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 24px;
+  --radius-3xl: 24px;
+  --radius-4xl: 24px;
 }
 
-/* Dark: default */
 :root {
   color-scheme: dark;
 
@@ -99,22 +95,19 @@
   --text-secondary: #a1a1a6;
   --text-muted: #86868b;
 
-  /* Monochrome CTA: paper on dark. There is no brand accent. */
   --cta-bg: #f5f5f7;
   --cta-bg-hover: #ffffff;
   --cta-fg: #000000;
 
-  /* Semantic states only */
   --danger: #ff6b6b;
   --success: #4ade80;
   --warning: #fbbf24;
 
   --focus-ring: rgba(245, 245, 247, 0.85);
   --scrim: rgba(0, 0, 0, 0.7);
-  --shadow-elevated-value: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+  --shadow-elevated: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
   --segment-active: rgba(255, 255, 255, 0.12);
 
-  /* shadcn/ui */
   --background: var(--bg);
   --foreground: var(--text-primary);
   --card: var(--surface);
@@ -125,13 +118,13 @@
   --primary-foreground: var(--cta-fg);
   --secondary: var(--surface-subtle);
   --secondary-foreground: var(--text-primary);
-  --muted: var(--surface-subtle);
+  --muted: var(--surface);
   --muted-foreground: var(--text-muted);
-  --accent: var(--surface-hover);
+  --accent: var(--surface-subtle);
   --accent-foreground: var(--text-primary);
   --destructive: var(--danger);
   --input: var(--border-hover);
-  --ring: var(--text-muted);
+  --ring: var(--focus-ring);
   --chart-1: var(--text-primary);
   --chart-2: var(--text-secondary);
   --chart-3: var(--text-muted);
@@ -142,19 +135,35 @@
   --sidebar-foreground: var(--text-primary);
   --sidebar-primary: var(--cta-bg);
   --sidebar-primary-foreground: var(--cta-fg);
-  --sidebar-accent: var(--surface-hover);
+  --sidebar-accent: var(--surface-subtle);
   --sidebar-accent-foreground: var(--text-primary);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--text-muted);
+  --sidebar-ring: var(--focus-ring);
 
-  /* Layout */
-  --header-height: 56px;
   --nav-height: 56px;
-  --nav-inset: 12px;
+  --header-height: 56px;
+  --tab-inset: 12px;
+
+  /* Legacy aliases so remaining --tsd-* reads resolve to the new palette. */
+  --tsd-bg: var(--bg);
+  --tsd-surface: var(--surface);
+  --tsd-surface-2: var(--surface);
+  --tsd-surface-dim: var(--border);
+  --tsd-forest: var(--cta-bg);
+  --tsd-forest-mid: var(--cta-bg-hover);
+  --tsd-moss: var(--text-muted);
+  --tsd-gold: var(--text-primary);
+  --tsd-gold-light: var(--text-secondary);
+  --tsd-gold-bg: var(--surface-subtle);
+  --tsd-text: var(--text-primary);
+  --tsd-text-dim: var(--text-secondary);
+  --tsd-danger: var(--danger);
+  --tsd-forest-text: var(--cta-fg);
+  --tsd-forest-mid-text: var(--cta-fg);
+  --tsd-cream: var(--bg);
 }
 
-/* Light: `light` class on <html> */
-html.light {
+html[data-theme="light"] {
   color-scheme: light;
 
   --bg: #ffffff;
@@ -181,40 +190,55 @@ html.light {
 
   --focus-ring: rgba(29, 29, 31, 0.8);
   --scrim: rgba(0, 0, 0, 0.32);
-  --shadow-elevated-value: 0 24px 48px -16px rgba(0, 0, 0, 0.16);
+  --shadow-elevated: 0 24px 48px -16px rgba(0, 0, 0, 0.16);
   --segment-active: #ffffff;
 }
 
 @layer base {
   * {
-    @apply border-border;
-    /* Kill 300ms tap delay on all elements */
+    @apply border-border outline-ring/50;
     touch-action: manipulation;
   }
+
   html {
+    color-scheme: dark;
     @apply font-sans;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-text-size-adjust: 100%;
   }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+
   body {
     background: var(--bg);
     color: var(--text-primary);
-    font-size: 16px;
-    line-height: 1.5;
-    @apply font-sans;
-    /* Bottom safe area for iOS PWA */
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
     padding-bottom: env(safe-area-inset-bottom);
   }
-  h1, h2, h3, h4 {
-    font-weight: 600;
-    letter-spacing: -0.015em;
-  }
+
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
-  /* Remove inner spin buttons on number inputs */
+
+  select,
+  select option,
+  select optgroup {
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+  }
+
+  select:disabled,
+  select:disabled option {
+    color: var(--text-muted);
+  }
+
+  ::placeholder {
+    color: var(--text-muted);
+  }
+
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -225,9 +249,9 @@ html.light {
   }
 }
 
-/* Card: surface, hairline, 16px radius, no shadow */
 .tsd-card,
-.geometric-card {
+.geometric-card,
+.metric-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -242,8 +266,8 @@ html.light {
   gap: 0.5rem;
 }
 
-/* Grouped list title: 13px regular muted, no eyebrow */
 .section-header {
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 400;
   color: var(--text-muted);
@@ -252,34 +276,54 @@ html.light {
   gap: 0.5rem;
   padding: 0.25rem 0;
 }
+
 .section-header-dot {
   display: none;
 }
 
-/* Table header row */
-.grid-header {
-  background: var(--surface-subtle);
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
+.tsd-serif {
+  font-family: var(--font-sans);
+  letter-spacing: -0.015em;
 }
 
-/* Progress bar */
+.tsd-badge-gold {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .tsd-progress-track {
   background: var(--surface-subtle);
   border-radius: 9999px;
-  height: 4px;
+  height: 5px;
   overflow: hidden;
 }
 .tsd-progress-fill {
-  background: var(--cta-bg);
+  background: var(--text-primary);
   border-radius: 9999px;
   height: 100%;
   transition: width 0.4s ease;
 }
 
-/* Large gym-optimized number input (text field pattern) */
+.grid-header {
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
 .gym-input {
   background: var(--field-bg);
   border: 1px solid var(--border-hover);
@@ -287,12 +331,11 @@ html.light {
   color: var(--text-primary);
   font-size: 1.5rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   text-align: center;
   min-height: 56px;
   width: 100%;
   padding: 0.5rem 0.75rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s, background 0.15s;
   -webkit-tap-highlight-color: transparent;
 }
 .gym-input:focus {
@@ -301,18 +344,16 @@ html.light {
   box-shadow: 0 0 0 2px var(--border);
 }
 
-/* RIR tap button (chip pattern) */
 .rir-btn {
   min-width: 44px;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 1rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   border: 1px solid var(--border-hover);
   background: transparent;
   color: var(--text-secondary);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: all 0.12s;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -322,27 +363,24 @@ html.light {
   transform: scale(0.98);
 }
 .rir-btn.selected {
-  background: var(--cta-bg);
-  border-color: var(--cta-bg);
-  color: var(--cta-fg);
+  background: var(--surface-subtle);
+  border-color: var(--text-primary);
+  color: var(--text-primary);
 }
 
-/* Day chip for week strip */
 .day-chip {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   padding: 6px 10px;
-  min-height: 44px;
-  border-radius: 12px;
-  font-size: 12px;
+  border-radius: 10px;
+  font-size: 0.7rem;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   background: transparent;
   border: 1px solid transparent;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: all 0.15s;
   min-width: 40px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -351,20 +389,15 @@ html.light {
   transform: scale(0.98);
 }
 .day-chip.today-chip {
-  border-color: var(--border-hover);
-  color: var(--text-primary);
+  border-color: var(--border);
 }
 .day-chip.selected-chip {
-  background: var(--cta-bg);
-  color: var(--cta-fg);
-  border-color: var(--cta-bg);
+  background: var(--segment-active);
+  color: var(--text-primary);
+  border-color: var(--border);
 }
 
-/* Metric card */
 .metric-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -373,24 +406,25 @@ html.light {
 .metric-card-label {
   font-size: 13px;
   font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-muted);
 }
 
-/* Toggle bool button (chip pattern) */
 .bool-btn {
   min-height: 52px;
   border-radius: 12px;
   border: 1px solid var(--border-hover);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 0.625rem;
   padding: 0 1rem;
   width: 100%;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: all 0.15s;
   -webkit-tap-highlight-color: transparent;
 }
 .bool-btn:active {
@@ -402,24 +436,23 @@ html.light {
   color: var(--text-primary);
 }
 
-/* Tab bar: floating solid pill */
 .bottom-nav {
   position: fixed;
-  left: var(--nav-inset);
-  right: var(--nav-inset);
-  bottom: calc(var(--nav-inset) + env(safe-area-inset-bottom));
+  z-index: 50;
+  left: var(--tab-inset);
+  right: var(--tab-inset);
+  bottom: calc(var(--tab-inset) + env(safe-area-inset-bottom));
   max-width: 560px;
   margin: 0 auto;
   height: var(--nav-height);
-  padding: 0 6px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  box-shadow: var(--shadow-elevated-value);
+  padding: 4px 8px;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  z-index: 50;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  box-shadow: var(--shadow-elevated);
 }
 .bottom-nav-item {
   display: flex;
@@ -428,13 +461,18 @@ html.light {
   justify-content: center;
   gap: 2px;
   flex: 1;
-  min-width: 0;
+  min-width: 48px;
   min-height: 48px;
-  border-radius: 9999px;
+  padding: 0 4px;
   font-size: 10px;
   font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-muted);
-  transition: color 0.15s ease, transform 0.15s ease;
+  background: none;
+  border: 0;
+  border-radius: 9999px;
+  transition: color 0.15s ease;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
@@ -445,23 +483,61 @@ html.light {
   color: var(--text-primary);
 }
 
-/* Screen container (accounts for header + floating tab bar) */
 .screen-content,
 .screen-content-wide {
-  padding-top: calc(var(--header-height) + 16px);
-  padding-bottom: calc(var(--nav-height) + var(--nav-inset) + env(safe-area-inset-bottom) + 24px);
+  padding-top: calc(var(--header-height) + 8px);
+  padding-bottom: calc(var(--nav-height) + var(--tab-inset) + env(safe-area-inset-bottom) + 24px);
   min-height: 100dvh;
   /* main is a flex child with auto margins, so it would otherwise grow to its widest content */
   width: 100%;
-  max-width: 640px;
   margin: 0 auto;
   padding-left: 1rem;
   padding-right: 1rem;
 }
-
-/* Wider for desktop screens like Weekly/Plan */
+.screen-content {
+  max-width: 600px;
+}
 .screen-content-wide {
   max-width: 900px;
+}
+
+.app-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.page-title {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 @media print {
@@ -478,7 +554,7 @@ html.light {
     padding: 0 !important;
     margin: 0 !important;
   }
-  .geometric-card, .tsd-card {
+  .geometric-card {
     border: 1px solid #ccc !important;
     background: white !important;
     page-break-inside: avoid;

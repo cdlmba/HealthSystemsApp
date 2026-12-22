@@ -133,12 +133,14 @@ export default function MealLogModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl sm:max-w-2xl p-0 gap-0 flex flex-col max-h-[90vh] w-[95vw]">
+      <DialogContent className="max-w-2xl bg-[var(--bg)] border-2 border-[var(--border)] rounded-2xl  p-0 flex flex-col max-h-[90vh] w-[95vw]">
         
         {/* Header */}
-        <DialogHeader className="px-5 py-4 pr-14 border-b border-hairline shrink-0">
-          <DialogTitle className="flex items-center gap-2.5">
-            <UtensilsCrossed className="w-5 h-5 text-ink-muted" strokeWidth={1.75} />
+        <DialogHeader className="p-4 border-b border-[var(--border)] bg-[var(--surface)] shrink-0">
+          <DialogTitle className="flex items-center gap-2.5 text-[var(--text-primary)] text-base font-semibold tracking-tight">
+            <div className="w-8 h-8 bg-[var(--cta-bg)] rounded-lg flex items-center justify-center">
+              <UtensilsCrossed className="w-4 h-4 text-[var(--cta-fg)]" />
+            </div>
             Meal Log — {format(date, 'EEE, MMM d')}
           </DialogTitle>
         </DialogHeader>
@@ -146,7 +148,7 @@ export default function MealLogModal({
         <div className="flex flex-col flex-1 overflow-hidden">
           
           {/* Macro Totals Bar */}
-          <div className="grid grid-cols-4 gap-2 p-3 border-b border-hairline shrink-0 bg-surface">
+          <div className="grid grid-cols-4 gap-2 p-3 border-b border-[var(--border)] shrink-0 bg-[var(--surface)]">
             {([ 
               { label: 'Calories', val: totals.calories, target: targets?.calories, unit: 'kcal', color: 'var(--text-primary)' },
               { label: 'Protein', val: totals.protein, target: targets?.protein, unit: 'g', color: 'var(--cta-bg)' },
@@ -155,12 +157,12 @@ export default function MealLogModal({
             ] as const).map(({ label, val, target, unit, color }) => {
               const p = pct(val, target);
               return (
-                <div key={label} className="rounded-xl border border-hairline p-2 flex flex-col gap-0.5 bg-canvas">
-                  <span className="text-xs font-semibold text-ink-secondary">{label}</span>
+                <div key={label} className="rounded-xl border-2 border-[var(--border)] p-2 flex flex-col gap-0.5 bg-[var(--bg)]">
+                  <span className="text-[8px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">{label}</span>
                   <span className="text-base font-semibold leading-none mt-1" style={{ color }}>{val}</span>
-                  <span className="text-xs font-semibold text-ink-secondary">{unit}{target ? ` / ${target}` : ''}</span>
+                  <span className="text-[8px] font-bold uppercase text-[var(--text-secondary)]">{unit}{target ? ` / ${target}` : ''}</span>
                   {p !== null && (
-                    <div className="mt-1 h-1 rounded-full bg-surface-subtle overflow-hidden">
+                    <div className="mt-1 h-1 rounded-full bg-[var(--border)] overflow-hidden">
                       <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(p, 100)}%`, background: color }} />
                     </div>
                   )}
@@ -170,24 +172,24 @@ export default function MealLogModal({
           </div>
 
           {/* Food Search + Add */}
-          <div className="p-3 border-b border-hairline shrink-0 bg-surface space-y-3">
+          <div className="p-3 border-b border-[var(--border)] shrink-0 bg-[var(--surface)] space-y-3">
             <div className="flex flex-col gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-secondary" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => handleSearch(e.target.value)}
                   placeholder="Search USDA food..."
-                  className="w-full pl-9 pr-3 h-12 text-sm font-semibold border border-hairline bg-canvas text-ink rounded-xl focus:outline-none focus:border-ink-muted transition"
+                  className="w-full pl-9 pr-3 h-12 text-sm font-bold border-2 border-[var(--border)] bg-[var(--bg)] text-[var(--text-primary)] rounded-xl focus:outline-none focus:border-[var(--cta-bg)] transition"
                 />
-                {isSearching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-secondary animate-spin" />}
+                {isSearching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)] animate-spin" />}
               </div>
               
               <select
                 value={mealType}
                 onChange={e => setMealType(e.target.value as MealEntry['mealType'])}
-                className="h-12 px-3 text-sm font-semibold border border-hairline bg-canvas text-ink rounded-xl focus:outline-none focus:border-ink-muted capitalize w-full"
+                className="h-12 px-3 text-sm font-bold border-2 border-[var(--border)] bg-[var(--bg)] text-[var(--text-primary)] rounded-xl focus:outline-none focus:border-[var(--cta-bg)] capitalize w-full"
               >
                 {MEAL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
               </select>
@@ -195,7 +197,7 @@ export default function MealLogModal({
 
             {/* Search Results */}
             {searchResults.length > 0 && (
-              <div className="border border-hairline rounded-xl overflow-hidden max-h-48 overflow-y-auto bg-surface">
+              <div className="border-2 border-[var(--border)] rounded-xl overflow-hidden  max-h-48 overflow-y-auto bg-[var(--surface)]">
                 {searchResults.map(food => {
                   const serving = getServingInfo(food);
                   const preview = extractMacros(food, 1, serving.grams);
@@ -203,13 +205,13 @@ export default function MealLogModal({
                     <button
                       key={food.fdcId}
                       onClick={() => handleSelectFood(food)}
-                      className="w-full px-3 py-3 text-left hover:bg-surface-hover transition-colors flex items-center justify-between gap-3 border-b border-hairline last:border-0"
+                      className="w-full px-3 py-3 text-left hover:bg-[var(--border)] transition-colors flex items-center justify-between gap-3 border-b border-[var(--border)] last:border-0"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-ink truncate">{food.description}</p>
-                        {food.brandOwner && <p className="text-xs font-semibold text-ink-secondary truncate">{food.brandOwner}</p>}
+                        <p className="text-xs font-bold text-[var(--text-primary)] truncate">{food.description}</p>
+                        {food.brandOwner && <p className="text-[10px] font-bold uppercase text-[var(--text-secondary)] truncate">{food.brandOwner}</p>}
                       </div>
-                      <div className="flex gap-2 text-xs font-semibold shrink-0">
+                      <div className="flex gap-2 text-[10px] font-semibold shrink-0">
                         <span style={{ color: 'var(--text-primary)' }}>{preview.calories}</span>
                         <span style={{ color: 'var(--cta-bg)' }}>{preview.protein}p</span>
                       </div>
@@ -219,16 +221,16 @@ export default function MealLogModal({
               </div>
             )}
 
-            {searchError && <p className="text-xs text-danger font-semibold">{searchError}</p>}
+            {searchError && <p className="text-xs text-[var(--danger)] font-bold">{searchError}</p>}
 
             {/* Selected food confirmation */}
             {selectedFood && (() => {
               const serving = getServingInfo(selectedFood);
               return (
-                <div className="flex flex-col gap-3 bg-surface-subtle border border-hairline rounded-xl p-3">
+                <div className="flex flex-col gap-3 bg-[var(--surface-subtle)] border-2 border-[var(--cta-bg)] rounded-xl p-3">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-ink shrink-0" />
-                    <p className="text-xs font-semibold text-ink truncate leading-tight">{selectedFood.description}</p>
+                    <CheckCircle2 className="w-5 h-5 text-[var(--cta-bg)] shrink-0" />
+                    <p className="text-xs font-semibold text-[var(--text-primary)] truncate leading-tight">{selectedFood.description}</p>
                   </div>
                   
                   <div className="flex items-center gap-2 shrink-0">
@@ -238,14 +240,14 @@ export default function MealLogModal({
                       min={0.25} step={0.25}
                       value={servingQty}
                       onChange={e => setServingQty(Math.max(0.25, Number(e.target.value)))}
-                      className="w-20 text-center text-sm font-semibold border border-hairline-strong bg-field text-ink rounded-lg h-10 focus:outline-none"
+                      className="w-20 text-center text-sm font-semibold border-2 border-[var(--cta-bg)] bg-[var(--bg)] text-[var(--text-primary)] rounded-lg h-10 focus:outline-none"
                     />
-                    <span className="text-xs font-semibold text-ink-secondary flex-1 truncate">{serving.unit}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] flex-1 truncate">{serving.unit}</span>
                     
-                    <Button onClick={handleAddMeal} className="bg-cta text-cta-fg hover:bg-cta-hover text-xs h-10 px-4 font-semibold">
+                    <Button onClick={handleAddMeal} className="bg-[var(--cta-bg)] text-[var(--cta-fg)] hover:bg-[var(--cta-bg-hover)] text-xs h-10 px-4 font-semibold tracking-widest uppercase">
                       <Plus className="w-4 h-4 mr-1" /> Add
                     </Button>
-                    <button onClick={() => setSelectedFood(null)} className="p-2 text-ink-secondary bg-surface rounded-lg ml-1 border border-hairline">
+                    <button onClick={() => setSelectedFood(null)} className="p-2 text-[var(--text-secondary)] bg-[var(--surface)] rounded-lg ml-1 border-2 border-[var(--border)]">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
@@ -255,11 +257,11 @@ export default function MealLogModal({
           </div>
 
           {/* Meal List */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-canvas">
+          <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-[var(--bg)]">
             {meals.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center text-ink-secondary">
+              <div className="flex flex-col items-center justify-center py-10 text-center text-[var(--text-secondary)]">
                 <UtensilsCrossed className="w-10 h-10 mb-3 opacity-20" />
-                <p className="text-sm font-semibold">No meals logged</p>
+                <p className="text-sm font-bold">No meals logged</p>
                 <p className="text-xs mt-1">Search to build your log</p>
               </div>
             ) : (
@@ -271,20 +273,20 @@ export default function MealLogModal({
                 });
                 return MEAL_TYPES.filter(t => byMeal[t]?.length > 0).map(type => (
                   <div key={type}>
-                    <p className="text-xs font-semibold text-ink-secondary mb-2 capitalize">{type}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-secondary)] mb-2 capitalize">{type}</p>
                     <div className="space-y-2">
                       {byMeal[type].map(meal => (
-                        <div key={meal.id} className="bg-surface border border-hairline rounded-xl p-3 flex flex-col gap-2 relative">
+                        <div key={meal.id} className="bg-[var(--surface)] border-2 border-[var(--border)] rounded-xl p-3 flex flex-col gap-2 relative">
                           <div className="flex justify-between items-start gap-4 pr-6">
                             <div>
-                              <p className="text-xs font-semibold text-ink leading-tight">{meal.name}</p>
-                              <p className="text-xs font-semibold text-ink-secondary mt-1">
+                              <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">{meal.name}</p>
+                              <p className="text-[10px] font-bold text-[var(--text-secondary)] uppercase mt-1">
                                 {meal.servingQty} {meal.servingUnit} {meal.brand && `· ${meal.brand}`}
                               </p>
                             </div>
                           </div>
                           
-                          <div className="flex gap-3 text-xs font-semibold">
+                          <div className="flex gap-3 text-[10px] font-semibold">
                             <span style={{ color: 'var(--text-primary)' }}>{meal.calories}kcal</span>
                             <span style={{ color: 'var(--cta-bg)' }}>{meal.protein}g P</span>
                             <span style={{ color: 'var(--text-secondary)' }}>{meal.fat}g F</span>
@@ -292,7 +294,7 @@ export default function MealLogModal({
 
                           <button
                             onClick={() => handleRemoveMeal(meal.id)}
-                            className="absolute right-2 top-2 p-1.5 text-danger bg-transparent rounded-lg"
+                            className="absolute right-2 top-2 p-1.5 text-[var(--danger)] bg-[var(--surface-subtle)] rounded-lg"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -306,11 +308,11 @@ export default function MealLogModal({
           </div>
 
           {/* Footer Save */}
-          <div className="p-4 border-t border-hairline bg-surface shrink-0 flex items-center justify-between gap-4">
-            <Button variant="outline" onClick={() => onOpenChange(false)} className="text-xs font-semibold border border-hairline bg-canvas text-ink h-12">
+          <div className="p-4 border-t border-[var(--border)] bg-[var(--surface)] shrink-0 flex items-center justify-between gap-4">
+            <Button variant="outline" onClick={() => onOpenChange(false)} className="text-xs font-bold border-2 border-[var(--border)] bg-[var(--bg)] text-[var(--text-primary)] h-12">
               Cancel
             </Button>
-            <Button onClick={handleSave} className="flex-1 text-xs font-semibold h-12 gap-2">
+            <Button onClick={handleSave} className="flex-1 bg-[var(--cta-bg)] text-[var(--cta-fg)] hover:bg-[var(--cta-bg-hover)] text-xs font-semibold uppercase tracking-widest h-12 gap-2">
               <CheckCircle2 className="w-4 h-4" />
               Save Log
             </Button>

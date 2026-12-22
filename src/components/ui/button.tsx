@@ -4,36 +4,32 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/src/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out select-none active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-[12px] border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        // Primary: ink on light, paper on dark. No brand color.
-        default: "border-cta bg-cta text-cta-fg hover:border-cta-hover hover:bg-cta-hover",
-        // Secondary: transparent with a strong hairline.
+        default: "bg-[var(--cta-bg)] text-[var(--cta-fg)] border-[var(--cta-bg)] hover:bg-[var(--cta-bg-hover)] hover:border-[var(--cta-bg-hover)]",
         outline:
-          "border-hairline-strong bg-transparent text-ink hover:bg-surface-subtle aria-expanded:bg-surface-subtle",
+          "border-[var(--border-hover)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]",
         secondary:
-          "border-hairline bg-surface-subtle text-ink hover:bg-surface-hover aria-expanded:bg-surface-hover",
+          "bg-transparent text-[var(--text-primary)] border-[var(--border-hover)] hover:bg-[var(--surface-subtle)]",
         ghost:
-          "text-ink-secondary hover:bg-surface-subtle hover:text-ink aria-expanded:bg-surface-subtle aria-expanded:text-ink",
+          "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]",
         destructive:
-          "border-hairline-strong bg-transparent text-danger hover:bg-surface-subtle",
-        link: "text-ink underline-offset-4 hover:underline",
+          "bg-transparent text-[var(--danger)] border-[var(--border-hover)] hover:bg-[var(--surface-subtle)]",
+        link: "text-[var(--cta-bg)] underline-offset-4 hover:underline font-medium",
       },
       size: {
         default:
-          "h-11 gap-1.5 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        // Small buttons are 36px pills, like TSD CRM's header actions.
-        xs: "h-7 gap-1 rounded-full px-2.5 text-xs font-medium [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-9 gap-1.5 rounded-full px-3.5 text-[13px] font-medium [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-11 gap-2 px-5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
-        // Icon buttons are circles.
+          "h-11 gap-1.5 px-4",
+        xs: "h-8 gap-1 rounded-full px-2.5 text-[13px] font-medium",
+        sm: "h-9 gap-1 rounded-full px-3 text-[13px] font-medium",
+        lg: "h-11 gap-1.5 px-5 text-[15px]",
         icon: "size-9 rounded-full",
         "icon-xs":
-          "size-6 rounded-full [&_svg:not([class*='size-'])]:size-3",
+          "size-8 rounded-full [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "size-8 rounded-full",
+          "size-9 rounded-full",
         "icon-lg": "size-11 rounded-full",
       },
     },

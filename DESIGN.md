@@ -1,6 +1,6 @@
 # Design system
 
-HealthSystemsApp uses the Apple-style monochrome matte system from [cdlmba/tsd-crm](https://github.com/cdlmba/tsd-crm) (`src/app/globals.css` and `DESIGN.md` there). Safe Diner implements it in plain CSS in [`safe-diner/src/styles/tokens.css`](safe-diner/src/styles/tokens.css) and [`app.css`](safe-diner/src/styles/app.css). Dean Tracker, the root app, implements it with Tailwind v4 in [`src/index.css`](src/index.css).
+HealthSystemsApp uses the Apple-style monochrome matte system from [cdlmba/tsd-crm](https://github.com/cdlmba/tsd-crm) (`src/app/globals.css` and `DESIGN.md` there). Safe Diner's [`safe-diner/src/styles/tokens.css`](safe-diner/src/styles/tokens.css) and [`app.css`](safe-diner/src/styles/app.css) are the plain-CSS implementation. Dean Tracker at the repository root uses the same tokens in [`src/index.css`](src/index.css), including the Food tab.
 
 ## Rules
 
@@ -48,7 +48,7 @@ Motion: 0.15s ease for color and border changes, 0.2s for sheets (fade plus a 16
 
 ## Theming
 
-TSD CRM defaults to dark on `:root`, overrides with `html[data-theme="light"]`, and resolves a stored `system | dark | light` mode with `matchMedia('(prefers-color-scheme: light)')`. Safe Diner has no theme toggle, so it follows the system setting with `prefers-color-scheme`, which matches TSD CRM's system mode. Set `color-scheme` with each palette so native controls match, and keep the `theme-color` meta tags in step with `--bg`.
+TSD CRM defaults to dark on `:root`, overrides with `html[data-theme="light"]`, and resolves a stored `system | dark | light` mode with `matchMedia('(prefers-color-scheme: light)')`. Safe Diner has no theme toggle, so it follows the system setting with `prefers-color-scheme`, which matches TSD CRM's system mode. Dean Tracker keeps its light/dark toggle and writes `html[data-theme]` the same way TSD CRM does. Set `color-scheme` with each palette so native controls match, and keep the `theme-color` meta tags in step with `--bg`.
 
 ## Components
 
@@ -66,23 +66,29 @@ TSD CRM defaults to dark on `:root`, overrides with `html[data-theme="light"]`, 
 - **Sheet:** `--scrim` backdrop, `--surface-elevated` panel with a 24px top radius and `--shadow-elevated`, a 17px semibold title, and a hairline under the header. Pad the bottom for the safe area.
 - **Focus:** a global `:focus-visible` outline, 2px `--focus-ring` with a 2px offset.
 
-## Root app (Dean Tracker)
+## Root app
 
-Dean Tracker uses Tailwind v4 and shadcn, like TSD CRM, and keeps TSD CRM's variable names (`--text-primary`, `--text-muted`, `--border-hover`, `--cta-bg`, `--cta-bg-hover`, `--cta-fg`, and `--shadow-elevated-value` for the floating shadow) so they don't collide with shadcn's `--accent` and `--border`. Like TSD CRM, dark is the default on `:root`; the header toggle adds a `light` class to `<html>` and updates the `theme-color` meta tag.
+Dean Tracker uses Tailwind v4 and shadcn, like TSD CRM. [`src/index.css`](src/index.css) holds the palettes above and maps them with TSD CRM's `@theme inline` block:
 
-[`src/index.css`](src/index.css) maps the palette to Tailwind colors, so components use classes rather than raw variables:
+```css
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-field: var(--field-bg);
+  --color-hairline: var(--border);
+  --color-hairline-strong: var(--border-hover);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-cta: var(--cta-bg);
+  --color-cta-hover: var(--cta-bg-hover);
+  --color-cta-fg: var(--cta-fg);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+```
 
-| Class suffix | Variable |
-| --- | --- |
-| `canvas` | `--bg` |
-| `surface`, `surface-elevated`, `surface-subtle`, `surface-hover` | matching `--surface*` |
-| `field` | `--field-bg` |
-| `hairline`, `hairline-strong` | `--border`, `--border-hover` |
-| `ink`, `ink-secondary`, `ink-muted` | `--text-primary`, `--text-secondary`, `--text-muted` |
-| `cta`, `cta-hover`, `cta-fg` | `--cta-bg`, `--cta-bg-hover`, `--cta-fg` |
-| `danger`, `success`, `warning` | matching status colors |
-| `segment-active`, `scrim` | matching variables |
-
-`shadow-elevated` is the floating-layer shadow. The shadcn variables (`--primary`, `--card`, `--muted`, and the rest) point at these tokens, so shadcn primitives follow the system. Radii use Tailwind's defaults: `rounded-lg` 8px, `rounded-xl` 12px, `rounded-2xl` 16px, `rounded-3xl` 24px.
-
-Shared classes in `src/index.css` cover the app's recurring patterns: `tsd-card` and `metric-card` (cards), `section-header` (group titles), `bottom-nav` (tab bar), `gym-input` (large number field), `rir-btn`, `day-chip`, and `bool-btn` (chips).
+Dean Tracker uses TSD CRM's variable names. shadcn tokens (`--background`, `--primary`, `--card`, and the rest) resolve to the same palette so existing primitives pick up the matte surfaces, hairlines, and monochrome CTA.

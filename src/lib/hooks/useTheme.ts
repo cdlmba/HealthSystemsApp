@@ -1,23 +1,31 @@
 import { useState, useEffect } from 'react';
 
-// Matches --bg in src/index.css so the browser chrome follows the theme.
-const THEME_COLORS = { light: '#ffffff', dark: '#000000' } as const;
-
 function applyTheme(isLight: boolean) {
-  document.documentElement.classList.toggle('light', isLight);
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', isLight ? THEME_COLORS.light : THEME_COLORS.dark);
+  const root = document.documentElement;
+  if (isLight) {
+    root.setAttribute('data-theme', 'light');
+    root.classList.add('light');
+    root.classList.remove('dark');
+  } else {
+    root.setAttribute('data-theme', 'dark');
+    root.classList.add('dark');
+    root.classList.remove('light');
+  }
+
+  const themeColor = isLight ? '#ffffff' : '#000000';
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute('content', themeColor);
+  });
 }
 
 export function useTheme() {
   const [isLightMode, setIsLightMode] = useState(false);
 
   useEffect(() => {
-    // Theme setup - defaults to dark mode, like TSD CRM
-    const isLight = localStorage.getItem('dean_tracker_theme') === 'light';
-    setIsLightMode(isLight);
-    applyTheme(isLight);
+    const savedTheme = localStorage.getItem('dean_tracker_theme');
+    const light = savedTheme === 'light';
+    setIsLightMode(light);
+    applyTheme(light);
   }, []);
 
   const toggleTheme = () => {
