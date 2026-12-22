@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { formatInspectionDate, healthScore, inspectionFlags, reportsThisWeek, titleCase } from '../lib/restaurants';
 import type { InspectedEstablishment } from '../types';
+import { mapsQuery } from '../lib/maps';
 import { FlagChips, ScoreBadge } from './Flags';
+import MapLinks from './MapLinks';
 
 interface Props {
   establishments: InspectedEstablishment[];
@@ -46,6 +48,9 @@ export default function WeeklyReports({ establishments, asOf, loading, error, sa
                     {e.address ? titleCase(e.address) : 'Address not listed'} · {formatInspectionDate(latest.date)}
                   </div>
                   <FlagChips flags={inspectionFlags(e, asOf).filter((f) => f.kind !== 'new-report')} />
+                  <div className="map-links">
+                    <MapLinks query={mapsQuery(titleCase(e.name), e.address)} name={titleCase(e.name)} compact />
+                  </div>
                 </div>
                 <button
                   className={`btn btn-sm ${saved ? 'btn-ghost' : 'btn-secondary'}`}

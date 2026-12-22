@@ -4,6 +4,7 @@ import type {
   InspectionRecord,
   PriceLevel,
   Restaurant,
+  RestaurantRating,
 } from '../types';
 
 export const CUISINES = [
@@ -71,9 +72,13 @@ export function inspectionScore(inspection: InspectionRecord): number {
   return Math.max(0, Math.min(100, score));
 }
 
+function inspectionsNewestFirst(establishment?: Pick<InspectedEstablishment, 'inspections'>): InspectionRecord[] {
+  return [...(establishment?.inspections ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+}
+
 /** Recency-weighted score across the last three inspections, or null without data. */
 export function healthScore(establishment?: Pick<InspectedEstablishment, 'inspections'>): number | null {
-  const recent = establishment?.inspections.slice(0, RECENT_WEIGHTS.length) ?? [];
+  const recent = inspectionsNewestFirst(establishment).slice(0, RECENT_WEIGHTS.length);
   if (recent.length === 0) return null;
   const weights = RECENT_WEIGHTS.slice(0, recent.length);
   const total = recent.reduce((sum, inspection, i) => sum + inspectionScore(inspection) * weights[i], 0);
@@ -89,7 +94,7 @@ export function inspectionFlags(
   establishment: Pick<InspectedEstablishment, 'inspections'> | undefined,
   asOf: Date,
 ): InspectionFlag[] {
-  const latest = establishment?.inspections[0];
+  const latest = inspectionsNewestFirst(establishment)[0];
   if (!latest) return [];
   const flags: InspectionFlag[] = [];
   if (isReportThisWeek(latest, asOf)) {
@@ -131,20 +136,25 @@ export function rankRestaurants(
   return restaurants
     .map((restaurant): RankedRestaurant => {
       const establishment = restaurant.establishmentId ? establishments[restaurant.establishmentId] : undefined;
+      const inspections = inspectionsNewestFirst(establishment);
       const health = healthScore(establishment);
       const reasons: string[] = [];
       const blockers: string[] = [];
 
-      // Health & safety
+      // Health & safety. A missing score cannot meet the diner's minimum.
       if (health === null) {
-        reasons.push(restaurant.establishmentId ? 'Inspection history loading' : 'Not linked to a county record');
+        blockers.push(
+          restaurant.establishmentId
+            ? 'No inspection history yet, so the health score cannot be checked'
+            : 'Not linked to a county record, so there is no health score',
+        );
       } else {
         reasons.push(`Health score ${health}`);
         if (health < preferences.minHealthScore) {
           blockers.push(`Health score below your minimum of ${preferences.minHealthScore}`);
         }
       }
-      const latest = establishment?.inspections[0];
+      const latest = inspections[0];
       if (latest && isClosedResult(latest.result)) blockers.push(`Latest county result: ${latest.result}`);
 
       // Dietary needs are hard requirements
@@ -193,6 +203,50 @@ export function reportsThisWeek(establishments: InspectedEstablishment[], asOf: 
   return establishments
     .filter((e) => e.inspections[0] && isReportThisWeek(e.inspections[0], asOf))
     .sort((a, b) => b.inspections[0].date.localeCompare(a.inspections[0].date));
+}
+
+// ── Ratings ─────────────────────────────────────────────────────────────────────────
+
+export interface RatingSummary {
+  average: number; // 1-5
+  count: number;
+}
+
+export const ratingDocId = (establishmentId: string, userId: string) => `${establishmentId}_${userId}`;
+
+export const formatAverage = (average: number) => average.toFixed(1);
+
+const isValidRating = (rating: unknown): rating is number =>
+  typeof rating === 'number' && Number.isInteger(rating) && rating >= 1 && rating <= 5;
+
+/**
+ * A diner's shared rating for each linked county record. If several saved
+ * restaurants point at the same record, the most recently updated rating wins.
+ */
+export function userRatings(restaurants: Restaurant[]): Record<string, number> {
+  const latest: Record<string, Restaurant> = {};
+  for (const r of restaurants) {
+    if (!r.establishmentId || !isValidRating(r.personalRating)) continue;
+    const current = latest[r.establishmentId];
+    if (!current || r.updatedAt > current.updatedAt) latest[r.establishmentId] = r;
+  }
+  return Object.fromEntries(Object.entries(latest).map(([id, r]) => [id, r.personalRating!]));
+}
+
+/** Average rating and number of diners per county record. */
+export function summarizeRatings(
+  ratings: Pick<RestaurantRating, 'establishmentId' | 'rating'>[],
+): Record<string, RatingSummary> {
+  const totals: Record<string, { sum: number; count: number }> = {};
+  for (const { establishmentId, rating } of ratings) {
+    if (!establishmentId || !isValidRating(rating)) continue;
+    const t = (totals[establishmentId] ??= { sum: 0, count: 0 });
+    t.sum += rating;
+    t.count += 1;
+  }
+  return Object.fromEntries(
+    Object.entries(totals).map(([id, { sum, count }]) => [id, { average: sum / count, count }]),
+  );
 }
 
 /** Extracts a county establishment ID from an ID or an EstInsp.aspx URL. */

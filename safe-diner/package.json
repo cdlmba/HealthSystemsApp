@@ -10,7 +10,8 @@
     "deploy": "npm run build && npx wrangler@4 pages deploy",
     "lint": "tsc --noEmit",
     "test": "vitest run",
-    "test:rules": "npx -y firebase-tools@14 emulators:exec --only firestore --project demo-safe-diner \"vitest run tests/firestore.rules.test.ts\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-safe-diner 'vitest run --config vitest.rules.config.ts'",
+    "deploy:rules": "firebase deploy --only firestore:rules --non-interactive",
     "inspections:sync": "tsx scripts/sync-inspections.ts",
     "inspections:demo": "tsx scripts/sync-inspections.ts --json public/demo/springfield-inspections.json"
   },
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19.2.5",
     "@vitejs/plugin-react": "^5.0.4",
     "firebase-admin": "^13.4.0",
+    "firebase-tools": "^15.40.0",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.3",

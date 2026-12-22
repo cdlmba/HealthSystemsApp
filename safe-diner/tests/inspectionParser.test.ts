@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isLikelyRestaurant,
   mergeInspections,
+  parseEstablishmentIds,
   parseFeed,
   parseFeedDate,
   parseHistoryDate,
@@ -81,9 +82,53 @@ describe('helpers', () => {
     expect(merged[1].result).toBe('Updated');
   });
 
+  it('reads backfill IDs from bare IDs and record links', () => {
+    expect(
+      parseEstablishmentIds([
+        '71291',
+        'https://www1.springfieldmo.gov/foodpermits/EstInsp.aspx?est=60000',
+        'EstInsp.aspx?est=71291',
+        'not-an-id',
+      ]),
+    ).toEqual(['71291', '60000']);
+  });
+
   it('guesses which permits are restaurants', () => {
     expect(isLikelyRestaurant("ALLI'S FAMILY RESTAURANT")).toBe(true);
     expect(isLikelyRestaurant('KICKAPOO HIGH SCHOOL INSIDE CONCESSION')).toBe(false);
     expect(isLikelyRestaurant('EAGLE STOP BATTLEFIELD SOUTH')).toBe(false);
+  });
+
+  it('filters gas stations, hospitals, charities, and stores from county permits', () => {
+    for (const name of [
+      'MAVERIK 5105',
+      "CASEY'S GENERAL STORE #3384",
+      'KUM & GO #812',
+      'QUIKTRIP #7123',
+      'LAKELAND BEHAVIORAL HEALTH SYSTEM',
+      'MERCY SPRINGFIELD CAFETERIA',
+      'COX SOUTH HOSPITAL',
+      'SALVATION ARMY KITCHEN',
+      'PLEASANT VIEW ELEMENTARY',
+      'WALMART SUPERCENTER #1234',
+      'FOOD MART 66',
+    ]) {
+      expect(isLikelyRestaurant(name), name).toBe(false);
+    }
+  });
+
+  it('keeps restaurants, bars, and coffee shops', () => {
+    for (const name of [
+      'NIJI SUSHI BAR & GRILL',
+      'GOLDEN CORRAL',
+      'BLACK LAB COFFEE COMPANY',
+      "PAPI'S COCINA & CANTINA",
+      'REWIND NIGHTCLUB GROUP LLC',
+      'THE SUBMARINA',
+      'GASTON\'S BISTRO',
+      'MARTINI LOUNGE',
+    ]) {
+      expect(isLikelyRestaurant(name), name).toBe(true);
+    }
   });
 });

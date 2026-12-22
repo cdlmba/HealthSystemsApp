@@ -33,12 +33,11 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="h-[100dvh] w-screen flex items-center justify-center bg-[var(--tsd-surface)]">
+      <div className="h-[100dvh] w-screen flex items-center justify-center bg-canvas">
         <motion.div
           animate={{ opacity: [0.4, 1, 0.4] }}
           transition={{ repeat: Infinity, duration: 2 }}
-          className="tsd-serif text-2xl font-medium tracking-widest"
-          style={{ color: 'var(--tsd-forest)' }}
+          className="text-[17px] font-semibold text-ink-secondary"
         >
           Dean Tracker
         </motion.div>
@@ -48,25 +47,22 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="h-[100dvh] w-screen flex flex-col items-center justify-center p-4 relative overflow-hidden bg-[var(--tsd-surface)]">
-        {/* Subtle ambient blurs */}
-        <div className="absolute -left-20 -top-20 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'var(--tsd-gold-bg)' }} />
-        <div className="absolute -right-20 -bottom-20 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(74,222,128,0.05)' }} />
+      <div className="h-[100dvh] w-screen flex flex-col items-center justify-center p-4 bg-canvas">
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-sm w-full tsd-card p-10 text-center relative z-10 bg-[var(--tsd-surface)]"
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="max-w-sm w-full tsd-card p-10 text-center"
         >
           {/* Logo mark */}
-          <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6" style={{ background: 'rgba(74,222,128,0.07)', border: '1px solid rgba(74,222,128,0.15)' }}>
-            <span className="tsd-serif text-2xl font-semibold" style={{ color: 'var(--tsd-forest)' }}>DT</span>
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-6 bg-cta">
+            <span className="text-xl font-semibold text-cta-fg">DT</span>
           </div>
-          <h1 className="tsd-serif text-3xl font-semibold mb-1 text-[var(--tsd-forest-text)]">Dean Tracker</h1>
-          <p className="text-sm font-medium" style={{ color: 'var(--tsd-moss)' }}>Body Composition & Training</p>
+          <h1 className="text-[30px] leading-tight font-semibold mb-1 text-ink">Dean Tracker</h1>
+          <p className="text-base text-ink-secondary">Body Composition & Training</p>
 
-          <div className="my-8 h-px" style={{ background: 'var(--tsd-surface-dim)' }} />
+          <div className="my-8 h-px bg-hairline" />
 
           <div className="flex flex-col gap-3">
             <Button
@@ -80,15 +76,14 @@ export default function App() {
                 }
               }}
               size="lg"
-              className="w-full gap-2.5 h-14 text-lg font-semibold tracking-wide transition-all"
-              style={{ background: 'var(--tsd-forest)', color: 'var(--tsd-forest-text)', borderRadius: '12px' }}
+              className="w-full gap-2"
             >
-              <LogIn className="w-5 h-5" />
+              <LogIn className="w-4 h-4" />
               Enter System
             </Button>
           </div>
 
-          <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--tsd-moss)' }}>
+          <p className="mt-8 text-xs text-ink-muted">
             Precision Tracking Protocol
           </p>
         </motion.div>
@@ -110,24 +105,24 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-[100dvh] flex flex-col font-sans bg-[var(--tsd-surface)] text-[var(--tsd-forest-text)]">
-        <header className="h-[var(--header-height)] flex items-center justify-between px-4 shrink-0 fixed top-0 left-0 right-0 z-40 bg-[var(--tsd-surface)] border-b border-[var(--tsd-surface-dim)]">
+      <div className="min-h-[100dvh] flex flex-col font-sans bg-canvas text-ink">
+        <header className="h-[var(--header-height)] flex items-center justify-between px-4 shrink-0 fixed top-0 left-0 right-0 z-40 bg-canvas border-b border-hairline">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--tsd-forest)]">
-              <span className="tsd-serif text-base font-medium text-[var(--tsd-forest-text)]">DT</span>
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-cta">
+              <span className="text-[13px] font-semibold text-cta-fg">DT</span>
             </div>
             <div className="flex flex-col">
-              <h1 className="tsd-serif text-base font-semibold leading-none">Dean Tracker</h1>
-              <span className="text-[9px] font-semibold uppercase tracking-widest mt-0.5 text-[var(--tsd-moss)]">
+              <h1 className="text-[17px] font-semibold leading-none">Dean Tracker</h1>
+              <span className="text-xs mt-1 text-ink-muted tabular-nums">
                 {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
               </span>
             </div>
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-[var(--tsd-moss)] hover:text-[var(--tsd-forest)] transition-colors rounded-full hover:bg-[var(--tsd-surface-dim)]">
+            <Button variant="ghost" size="icon-lg" onClick={toggleTheme} aria-label={isLightMode ? 'Switch to dark mode' : 'Switch to light mode'} className="rounded-full">
               {isLightMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </Button>
-            <Button variant="ghost" size="icon" onClick={handleLogout} className="text-[var(--tsd-danger)] transition-colors rounded-full hover:bg-[var(--tsd-surface-dim)]">
+            <Button variant="ghost" size="icon-lg" onClick={handleLogout} aria-label="Sign out" className="rounded-full">
               <LogOut className="w-4 h-4" />
             </Button>
           </div>
@@ -171,7 +166,7 @@ export default function App() {
         </main>
 
         <BottomNav active={activeTab} onChange={setActiveTab} />
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" theme={isLightMode ? 'light' : 'dark'} toastOptions={{ style: { background: 'var(--surface-elevated)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '12px', boxShadow: 'var(--shadow-elevated-value)' } }} />
       </div>
     </ErrorBoundary>
   );

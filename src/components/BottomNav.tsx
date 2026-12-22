@@ -27,7 +27,7 @@ export default function BottomNav({ active, onChange }: BottomNavProps) {
           onClick={() => onChange(value)}
           className={`bottom-nav-item${active === value ? ' nav-active' : ''}`}
         >
-          <Icon className="w-6 h-6" strokeWidth={active === value ? 2.2 : 1.7} />
+          <Icon className="w-5 h-5" strokeWidth={active === value ? 2.25 : 1.75} />
           {label}
         </button>
       ))}
