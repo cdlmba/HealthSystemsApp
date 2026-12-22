@@ -12,10 +12,19 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from '../firebase';
+import { isLikelyRestaurant } from '../inspectionParser';
 import { weekCutoff } from '../restaurants';
 import type { AppUser, InspectedEstablishment, InspectionSnapshot, InspectionSyncStatus } from '../../types';
 
 const DEMO_URL = `${import.meta.env.BASE_URL}demo/springfield-inspections.json`;
+
+// Re-check the stored guess so rule changes apply to records imported earlier.
+const withRestaurantGuess = (e: InspectedEstablishment): InspectedEstablishment => ({
+  ...e,
+  likelyRestaurant: isLikelyRestaurant(e.name),
+});
+
+const SEARCH_RESULTS = 10;
 
 function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -113,31 +122,36 @@ export function useInspections(user: AppUser | null, linkedIds: string[]) {
     return () => unsubs.forEach((u) => u());
   }, [firestore, linkedKey]);
 
-  const establishments = useMemo<Record<string, InspectedEstablishment>>(
-    () => (firestore ? { ...weekly, ...linked } : demo?.establishments ?? {}),
-    [firestore, weekly, linked, demo],
-  );
+  const establishments = useMemo<Record<string, InspectedEstablishment>>(() => {
+    const records = firestore ? { ...weekly, ...linked } : demo?.establishments ?? {};
+    return Object.fromEntries(Object.entries(records).map(([id, e]) => [id, withRestaurantGuess(e)]));
+  }, [firestore, weekly, linked, demo]);
   const syncStatus = firestore ? status : demo?.status ?? null;
 
-  /** Prefix search over county records by name. */
+  /** Prefix search over county records by name, leaving out non-restaurant permits. */
   const search = useCallback(
     async (text: string): Promise<InspectedEstablishment[]> => {
       const term = text.trim().toLowerCase();
       if (term.length < 2) return [];
       if (!firestore) {
         return Object.values(demo?.establishments ?? {})
-          .filter((e) => e.nameLower.includes(term))
-          .slice(0, 10);
+          .filter((e) => e.nameLower.includes(term) && isLikelyRestaurant(e.name))
+          .slice(0, SEARCH_RESULTS)
+          .map(withRestaurantGuess);
       }
       const snap = await getDocs(
         query(
           collection(firestore, 'establishments'),
           where('nameLower', '>=', term),
           where('nameLower', '<=', `${term}\uf8ff`),
-          limit(10),
+          // Over-fetch so filtered-out permits don't crowd out restaurants.
+          limit(SEARCH_RESULTS * 3),
         ),
       );
-      return snap.docs.map((d) => d.data() as InspectedEstablishment);
+      return snap.docs
+        .map((d) => withRestaurantGuess(d.data() as InspectedEstablishment))
+        .filter((e) => e.likelyRestaurant)
+        .slice(0, SEARCH_RESULTS);
     },
     [firestore, demo],
   );
