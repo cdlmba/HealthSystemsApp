@@ -68,11 +68,11 @@ npx firebase login && npm run deploy:rules -- --project <project-id>
 | `diningPreferences/{uid}` | Each diner | Favorite cuisines, max budget, dietary needs, minimum health score |
 | `establishments/{countyId}` | Import job | County record with its recent inspections |
 | `inspectionSync/status` | Import job | Last sync time and counts |
-| `backfillRequests/{countyId}` | Diners (create or re-request) | Asks the next import to load a record's full history |
+| `backfillRequests/{countyId}` | Diners (create or re-request) | Asks the next import to load a record's full history when a saved restaurant is linked |
 
 ## Inspection import
 
-`scripts/sync-inspections.ts` reads the county [RSS feed](https://www1.springfieldmo.gov/foodpermits/rss.aspx) (a rolling 7 days), loads each establishment's full history page, processes backfill requests, and writes to Firestore with the Admin SDK.
+`scripts/sync-inspections.ts` reads the county [RSS feed](https://www1.springfieldmo.gov/foodpermits/rss.aspx) (a rolling 7 days), loads each establishment's full history page, processes backfill requests, and also loads history for saved restaurants whose county records are missing from Firestore. It writes to Firestore with the Admin SDK. Linking a restaurant asks for that backfill immediately, and the next import fills in any saved restaurant that still has no history, so diners don't wait for the place to show up in the 7-day feed.
 
 The GitHub Actions workflow `.github/workflows/safe-diner-inspections.yml` runs it daily so no report falls out of the 7-day window. If the last successful sync is older than that window (for example, after the schedule was paused), the next run re-syncs every known establishment's history page and adds a warning to the run, since establishments first inspected during the gap have to be backfilled by ID. To turn it on:
 
