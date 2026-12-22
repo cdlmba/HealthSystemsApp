@@ -64,6 +64,17 @@ export interface Restaurant {
   updatedAt: string; // ISO
 }
 
+/**
+ * Firestore: ratings/{establishmentId}_{userId}. One shared rating per diner per
+ * county record, mirrored from Restaurant.personalRating so diners can see averages.
+ */
+export interface RestaurantRating {
+  establishmentId: string;
+  userId: string;
+  rating: number; // 1-5
+  updatedAt: string; // ISO
+}
+
 /** Firestore: diningPreferences/{userId} */
 export interface DiningPreferences {
   userId: string;

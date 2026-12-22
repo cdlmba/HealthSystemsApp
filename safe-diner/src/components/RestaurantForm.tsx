@@ -7,22 +7,34 @@ import {
   parseEstablishmentId,
   priceLabel,
   titleCase,
+  type RatingSummary,
 } from '../lib/restaurants';
 import type { RestaurantDraft } from '../lib/hooks/useRestaurants';
 import type { InspectedEstablishment, PriceLevel, Restaurant } from '../types';
 import { toggle } from './Preferences';
+import { averageText } from './Ratings';
 
 interface Props {
   restaurant?: Restaurant;
   establishment?: InspectedEstablishment;
   establishments: Record<string, InspectedEstablishment>;
+  ratings: Record<string, RatingSummary>;
   search: (text: string) => Promise<InspectedEstablishment[]>;
   onSave: (draft: RestaurantDraft) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onClose: () => void;
 }
 
-export default function RestaurantForm({ restaurant, establishment, establishments, search, onSave, onDelete, onClose }: Props) {
+export default function RestaurantForm({
+  restaurant,
+  establishment,
+  establishments,
+  ratings,
+  search,
+  onSave,
+  onDelete,
+  onClose,
+}: Props) {
   const [draft, setDraft] = useState<RestaurantDraft>(() =>
     restaurant
       ? { ...restaurant }
@@ -211,6 +223,9 @@ export default function RestaurantForm({ restaurant, establishment, establishmen
                 </button>
               ))}
             </div>
+            <p className="fine">
+              {averageText(Boolean(draft.establishmentId), draft.establishmentId ? ratings[draft.establishmentId] : undefined)}
+            </p>
           </section>
 
           <section className="group">

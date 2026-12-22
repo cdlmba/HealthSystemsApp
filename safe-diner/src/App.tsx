@@ -4,7 +4,8 @@ import { Toaster, toast } from 'sonner';
 import { useAuth } from './lib/hooks/useAuth';
 import { useOnline } from './lib/hooks/useOnline';
 import { useInspections } from './lib/hooks/useInspections';
-import { useRestaurants, type RestaurantDraft } from './lib/hooks/useRestaurants';
+import { RatingSyncError, useRestaurants, type RestaurantDraft } from './lib/hooks/useRestaurants';
+import { useRatings } from './lib/hooks/useRatings';
 import { isFirebaseConfigured } from './lib/firebase';
 import { rankRestaurants } from './lib/restaurants';
 import type { InspectedEstablishment, Restaurant } from './types';
@@ -33,6 +34,7 @@ export default function App() {
     [restaurants],
   );
   const inspections = useInspections(user, linkedIds);
+  const ratings = useRatings(user, restaurants);
   const online = useOnline();
   const [tab, setTab] = useState<Tab>('for-you');
   const [form, setForm] = useState<FormState>(null);
@@ -61,6 +63,11 @@ export default function App() {
       toast.success(draft.id ? 'Restaurant updated' : 'Restaurant added');
       setForm(null);
     } catch (e: any) {
+      if (e instanceof RatingSyncError) {
+        toast.warning(`Saved, but your rating couldn't be shared: ${e.message}`);
+        setForm(null);
+        return;
+      }
       toast.error(`Couldn't save: ${e.message}`);
     }
   };
@@ -71,6 +78,11 @@ export default function App() {
       toast.success('Restaurant removed');
       setForm(null);
     } catch (e: any) {
+      if (e instanceof RatingSyncError) {
+        toast.warning(`Removed, but your shared rating couldn't be cleared: ${e.message}`);
+        setForm(null);
+        return;
+      }
       toast.error(`Couldn't remove: ${e.message}`);
     }
   };
@@ -102,6 +114,7 @@ export default function App() {
           <Recommendations
             ranked={ranked}
             preferences={preferences}
+            ratings={ratings}
             onAdd={() => setForm({})}
             onEdit={(restaurant) => setForm({ restaurant })}
             onBrowse={() => setTab('this-week')}
@@ -152,6 +165,7 @@ export default function App() {
           restaurant={form.restaurant}
           establishment={form.establishment}
           establishments={inspections.establishments}
+          ratings={ratings}
           search={inspections.search}
           onSave={handleSave}
           onDelete={handleDelete}
