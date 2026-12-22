@@ -10,6 +10,7 @@ Safe Diner is a standalone app in this folder. It shares nothing with Dean Track
 cd safe-diner
 npm install
 npm run dev        # http://localhost:3001
+npm run build && npx wrangler@4 pages dev dist   # production build as Cloudflare serves it
 npm test
 ```
 
@@ -20,7 +21,30 @@ Without a Firebase config the app runs in **demo mode**: restaurants are saved i
 1. Create a Firebase project for Safe Diner, add a web app, and enable **Google** sign-in (Authentication) and **Cloud Firestore**.
 2. Copy `.env.example` to `.env.local` and fill in the web app config. Add the same `VITE_FIREBASE_*` values wherever the app is built and hosted.
 3. Deploy the security rules: `npx firebase-tools deploy --only firestore:rules --project <project-id>`.
-4. Optional hosting: `npm run build && npx firebase-tools deploy --only hosting --project <project-id>`.
+4. Add your Cloudflare Pages domains (e.g. `safe-diner.pages.dev` and any custom domain) under Authentication → Settings → **Authorized domains**.
+
+## Install as an app (PWA)
+
+Safe Diner is a Progressive Web App: on iPhone use Share → **Add to Home Screen**; on Android or desktop Chrome use **Install app**. The service worker caches the app shell, Firestore keeps saved restaurants and inspection data available offline, and new versions activate the next time the app opens.
+
+Sign-in uses a Google popup and falls back to a redirect where popups are blocked. Redirect sign-in on a non-Firebase domain needs Firebase's [redirect best practices](https://firebase.google.com/docs/auth/web/redirect-best-practices) (for example, proxying `/__/auth/*` to your Firebase project).
+
+## Host on Cloudflare Pages
+
+Connect the repo in the Cloudflare dashboard (Workers & Pages → Create → Pages → Connect to Git) with:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `safe-diner` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Environment variables | `VITE_FIREBASE_*` values, optional `VITE_GOOGLE_MAPS_API_KEY`, and `NODE_VERSION=22` |
+
+Every push to the main branch deploys, and pull requests get preview URLs. `public/_headers` keeps the service worker and manifest uncached so updates roll out, and caches hashed assets for a year. Unknown paths fall back to `index.html`.
+
+To deploy by hand instead: `npx wrangler login`, then `npm run deploy` (uses `wrangler.toml`).
+
+Inspection data doesn't require redeploys: the app reads it from Firestore, which the import job updates.
 
 ### Firestore collections
 

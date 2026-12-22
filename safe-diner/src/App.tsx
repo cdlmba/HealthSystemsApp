@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ListChecks, LogOut, Plus, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { useAuth } from './lib/hooks/useAuth';
+import { useOnline } from './lib/hooks/useOnline';
 import { useInspections } from './lib/hooks/useInspections';
 import { useRestaurants, type RestaurantDraft } from './lib/hooks/useRestaurants';
 import { isFirebaseConfigured } from './lib/firebase';
@@ -32,6 +33,7 @@ export default function App() {
     [restaurants],
   );
   const inspections = useInspections(user, linkedIds);
+  const online = useOnline();
   const [tab, setTab] = useState<Tab>('for-you');
   const [form, setForm] = useState<FormState>(null);
 
@@ -90,6 +92,7 @@ export default function App() {
         </div>
       </header>
 
+      {!online && <div className="banner banner-offline">You're offline. Showing your saved data.</div>}
       {!isFirebaseConfigured && (
         <div className="banner">Demo mode: your restaurants are saved on this device only.</div>
       )}

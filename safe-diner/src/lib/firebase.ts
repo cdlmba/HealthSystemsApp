@@ -1,6 +1,13 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type Auth,
+} from 'firebase/auth';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, type Firestore } from 'firebase/firestore';
 
 const env = import.meta.env;
 const config = {
@@ -17,11 +24,27 @@ export const isFirebaseConfigured = Boolean(config.apiKey && config.projectId &&
 
 const app = isFirebaseConfigured ? initializeApp(config) : null;
 export const auth: Auth | null = app ? getAuth(app) : null;
-export const db: Firestore | null = app ? getFirestore(app) : null;
+// Persistent cache keeps saved restaurants and inspection data available offline.
+export const db: Firestore | null = app
+  ? initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
+  : null;
 
-export function signInWithGoogle() {
+const POPUP_UNAVAILABLE = new Set([
+  'auth/popup-blocked',
+  'auth/operation-not-supported-in-this-environment',
+  'auth/cancelled-popup-request',
+]);
+
+export async function signInWithGoogle() {
   if (!auth) throw new Error('Firebase is not configured.');
-  return signInWithPopup(auth, new GoogleAuthProvider());
+  const provider = new GoogleAuthProvider();
+  try {
+    return await signInWithPopup(auth, provider);
+  } catch (error: any) {
+    // Some installed-PWA environments block popups; fall back to a redirect.
+    if (POPUP_UNAVAILABLE.has(error?.code)) return signInWithRedirect(auth, provider);
+    throw error;
+  }
 }
 
 export function signOutUser() {
