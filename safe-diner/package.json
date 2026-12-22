@@ -1,0 +1,36 @@
+{
+  "name": "safe-diner",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3001 --host=0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && npx wrangler@4 pages deploy",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "inspections:sync": "tsx scripts/sync-inspections.ts",
+    "inspections:demo": "tsx scripts/sync-inspections.ts --json public/demo/springfield-inspections.json"
+  },
+  "dependencies": {
+    "firebase": "^12.13.0",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "sonner": "^2.0.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5",
+    "@vitejs/plugin-react": "^5.0.4",
+    "firebase-admin": "^13.4.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.3",
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^3.2.4",
+    "workbox-window": "^7.4.1"
+  }
+}
