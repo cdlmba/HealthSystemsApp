@@ -60,6 +60,10 @@ jobs:
       - name: Sync county inspections into Firestore
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.SAFE_DINER_FIREBASE_SERVICE_ACCOUNT }}
+          RESEND_API_KEY: ${{ secrets.SAFE_DINER_RESEND_API_KEY }}
+          ALERT_EMAIL_FROM: ${{ vars.SAFE_DINER_ALERT_FROM_EMAIL }}
+          FLAG_ALERT_WEBHOOK_URL: ${{ secrets.SAFE_DINER_ALERT_WEBHOOK_URL }}
+          SAFE_DINER_APP_URL: ${{ vars.SAFE_DINER_APP_URL }}
           ESTABLISHMENT_IDS: ${{ inputs.establishment_ids }}
           REFRESH_ALL: ${{ inputs.refresh_all && '--all' || '' }}
           IMPORT_ERROR_FILE: ${{ runner.temp }}/inspection-import-error.txt

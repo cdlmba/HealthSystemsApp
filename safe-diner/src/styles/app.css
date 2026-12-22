@@ -258,6 +258,13 @@ button.row:active { background: var(--surface-hover); }
 .signin h1 { font-size: var(--text-title); font-weight: 600; letter-spacing: var(--tracking-display); }
 .signin .btn { margin-top: var(--space-4); }
 
+.row-actions { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
+.segmented-spaced { margin-bottom: var(--space-4); }
+.form-row-toggle { justify-content: space-between; }
+.form-row .form-label-wide { width: auto; flex: 1; }
+.field-error { color: var(--danger); font-size: var(--text-xs); margin: var(--space-2) 0 0; }
+
 /* Source note */
 .source-note { margin-top: var(--space-6); color: var(--text-tertiary); font-size: var(--text-xs); text-align: center; }
 .source-note p { margin: var(--space-1) 0; }
+.source-note-stale { color: var(--warning); }

@@ -61,6 +61,7 @@ interface Store {
   put(establishment: InspectedEstablishment): Promise<void>;
   clearBackfill(id: string): Promise<void>;
   finish(status: InspectionSyncStatus): Promise<void>;
+  notify?(asOf: Date): Promise<void>;
 }
 
 async function jsonStore(file: string): Promise<Store> {
@@ -92,13 +93,16 @@ async function jsonStore(file: string): Promise<Store> {
 
 async function firestoreStore(): Promise<Store> {
   const { cert, initializeApp, applicationDefault } = await import('firebase-admin/app');
+  const { getAuth } = await import('firebase-admin/auth');
   const { getFirestore } = await import('firebase-admin/firestore');
+  const { notifyFlaggedRestaurantsFromFirestore } = await import('./notify-flags');
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
   if (!raw && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     throw new Error('Set FIREBASE_SERVICE_ACCOUNT (service account JSON) or GOOGLE_APPLICATION_CREDENTIALS.');
   }
   initializeApp({ credential: raw ? cert(JSON.parse(raw)) : applicationDefault() });
   const db = getFirestore();
+  const auth = getAuth();
   db.settings({ ignoreUndefinedProperties: true });
   return {
     lastStatus: async () => {
@@ -129,6 +133,12 @@ async function firestoreStore(): Promise<Store> {
     },
     finish: async (status) => {
       await db.collection('inspectionSync').doc('status').set(status);
+    },
+    notify: async (asOf) => {
+      const summary = await notifyFlaggedRestaurantsFromFirestore(db, auth, asOf);
+      console.log(
+        `Flag alerts: checked ${summary.usersChecked} users, notified ${summary.usersNotified} (${summary.alertsSent} alerts, ${summary.failures} failures).`,
+      );
     },
   };
 }
@@ -249,6 +259,9 @@ async function main() {
     ...(fullRefresh ? { fullRefresh } : {}),
   });
   console.log(`Synced ${synced} establishments.`);
+  if (store.notify) {
+    await store.notify(startedAt);
+  }
 }
 
 main().catch(async (error) => {

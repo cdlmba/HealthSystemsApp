@@ -1,14 +1,8 @@
+import { formatSyncFreshness } from '../lib/freshness';
 import type { InspectionSyncStatus } from '../types';
 
 export default function SourceNote({ status }: { status: InspectionSyncStatus | null }) {
-  const updated = status
-    ? new Date(status.updatedAt).toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : null;
+  const freshness = formatSyncFreshness(status?.updatedAt);
   return (
     <footer className="source-note">
       <p>
@@ -16,9 +10,13 @@ export default function SourceNote({ status }: { status: InspectionSyncStatus | 
         <a href="https://health.springfieldmo.gov/2919/Recent-Food-Inspections" target="_blank" rel="noreferrer">
           Springfield-Greene County Health Department
         </a>
-        . {updated ? `Last updated ${updated}.` : 'Not synced yet.'}
+        .{' '}
+        {freshness ? `Last updated ${freshness.formatted} (${freshness.relative}).` : 'Not synced yet.'}
       </p>
-      <p>Health scores are Safe Diner's own estimate from recent inspections, not an official county rating.</p>
+      {freshness?.stale && (
+        <p className="source-note-stale">Inspection data is more than 7 days old and may be out of date.</p>
+      )}
+      <p>Health scores are Safe Diner's own calculation from recent inspections, not an official county rating.</p>
     </footer>
   );
 }

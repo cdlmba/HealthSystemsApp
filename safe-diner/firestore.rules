@@ -43,12 +43,16 @@ service cloud.firestore {
     }
 
     function validPreferences(d, uid) {
-      return d.keys().hasOnly(['userId', 'favoriteCuisines', 'maxPriceLevel', 'dietaryNeeds', 'minHealthScore', 'updatedAt']) &&
+      return d.keys().hasOnly(['userId', 'favoriteCuisines', 'maxPriceLevel', 'dietaryNeeds', 'minHealthScore',
+                               'flagAlertsEnabled', 'alertEmail', 'updatedAt']) &&
              d.userId == uid &&
              d.favoriteCuisines is list && d.favoriteCuisines.size() <= 30 &&
              d.dietaryNeeds is list && d.dietaryNeeds.size() <= 20 &&
              d.maxPriceLevel is int && d.maxPriceLevel >= 1 && d.maxPriceLevel <= 4 &&
              d.minHealthScore is int && d.minHealthScore >= 0 && d.minHealthScore <= 100 &&
+             (!('flagAlertsEnabled' in d) || d.flagAlertsEnabled is bool) &&
+             (!('alertEmail' in d) || (d.alertEmail is string && d.alertEmail.size() > 0 && d.alertEmail.size() <= 254 &&
+                                       d.alertEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'))) &&
              validTimestamp(d.updatedAt);
     }
 

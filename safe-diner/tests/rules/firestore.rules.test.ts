@@ -145,7 +145,7 @@ describe('diningPreferences', () => {
   it('lets a diner save and read their own preferences', async () => {
     const ref = doc(alice(), 'diningPreferences', 'alice');
     await assertSucceeds(setDoc(ref, preferences('alice')));
-    await assertSucceeds(setDoc(ref, preferences('alice', { minHealthScore: 85 })));
+    await assertSucceeds(setDoc(ref, preferences('alice', { minHealthScore: 85, flagAlertsEnabled: false, alertEmail: 'alice@example.com' })));
     await assertSucceeds(getDoc(ref));
   });
 
@@ -153,10 +153,17 @@ describe('diningPreferences', () => {
     const db = alice();
     await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('alice', { minHealthScore: 101 })));
     await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('alice', { maxPriceLevel: 0 })));
+    await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('alice', { flagAlertsEnabled: 'yes' })));
+    await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('alice', { alertEmail: 'not-an-email' })));
     await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('alice', { updatedAt: 'x'.repeat(41) })));
     await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('bob')));
     await assertFails(setDoc(doc(db, 'diningPreferences', 'bob'), preferences('bob')));
     await assertFails(getDoc(doc(db, 'diningPreferences', 'bob')));
+  });
+
+  it('denies client access to flagAlertDeliveries', async () => {
+    await assertFails(getDoc(doc(alice(), 'flagAlertDeliveries', 'alice_59831')));
+    await assertFails(setDoc(doc(alice(), 'flagAlertDeliveries', 'alice_59831'), { userId: 'alice' }));
   });
 });
 

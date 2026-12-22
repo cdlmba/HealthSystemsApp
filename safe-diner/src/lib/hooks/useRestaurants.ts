@@ -172,11 +172,16 @@ export function useRestaurants(user: AppUser | null) {
   const savePreferences = useCallback(
     async (draft: PreferencesDraft) => {
       if (!user) return;
+      const cleaned = compact<PreferencesDraft>({
+        ...draft,
+        alertEmail: draft.alertEmail?.trim(),
+        flagAlertsEnabled: draft.flagAlertsEnabled ?? true,
+      });
       if (!firestore) {
-        localStorage.setItem(preferencesKey(user.uid), JSON.stringify(draft));
+        localStorage.setItem(preferencesKey(user.uid), JSON.stringify(cleaned));
         window.dispatchEvent(new Event(UPDATE_EVENT));
       } else {
-        const record: DiningPreferences = { ...draft, userId: user.uid, updatedAt: new Date().toISOString() };
+        const record: DiningPreferences = { ...cleaned, userId: user.uid, updatedAt: new Date().toISOString() };
         await setDoc(doc(firestore, 'diningPreferences', user.uid), record);
       }
     },
