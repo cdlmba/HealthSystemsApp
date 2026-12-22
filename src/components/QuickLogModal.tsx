@@ -97,14 +97,14 @@ export default function QuickLogModal({ mode, onClose, onSave }: QuickLogModalPr
   const currentVal = (data as any)[step?.id];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-[var(--scrim)]" />
       <motion.div
         initial={{ opacity: 0, y: 60 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 60 }}
         transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-        className="relative w-full max-w-sm tsd-card p-6 rounded-2xl"
+        className="relative w-full max-w-sm tsd-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 rounded-2xl"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}

@@ -4,7 +4,8 @@
  * - Reads the county RSS feed (a rolling 7 days of reports).
  * - Loads each establishment's full inspection history page.
  * - Also loads any establishments the app asked to backfill
- *   (backfillRequests/{id}) or that are passed as arguments.
+ *   (backfillRequests/{id}), saved restaurants whose county records are
+ *   missing history, or IDs that are passed as arguments.
  * - If the last successful sync is older than the feed's window, or --all is
  *   passed, re-syncs every known establishment so no inspection is missed.
  * - Writes establishments/{id} and inspectionSync/status.
@@ -21,6 +22,7 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { needsHistoryBackfill, uniqueCountyIds } from '../src/lib/backfill';
 import { feedProblem, historyProblem } from '../src/lib/importHealth';
 import {
   COUNTY_FEED_URL,
@@ -54,6 +56,7 @@ interface Store {
   lastStatus(): Promise<InspectionSyncStatus | undefined>;
   knownIds(): Promise<string[]>;
   backfillIds(): Promise<string[]>;
+  savedEstablishmentIds(): Promise<string[]>;
   get(id: string): Promise<InspectedEstablishment | undefined>;
   put(establishment: InspectedEstablishment): Promise<void>;
   clearBackfill(id: string): Promise<void>;
@@ -73,6 +76,7 @@ async function jsonStore(file: string): Promise<Store> {
     lastStatus: async () => snapshot?.status,
     knownIds: async () => Object.keys(establishments),
     backfillIds: async () => [],
+    savedEstablishmentIds: async () => [],
     get: async (id) => establishments[id],
     put: async (e) => {
       establishments[e.id] = e;
@@ -108,6 +112,10 @@ async function firestoreStore(): Promise<Store> {
     backfillIds: async () => {
       const snap = await db.collection('backfillRequests').limit(MAX_BACKFILL_PER_RUN).get();
       return snap.docs.map((d) => d.id).filter((id) => /^\d{1,12}$/.test(id));
+    },
+    savedEstablishmentIds: async () => {
+      const snap = await db.collection('restaurants').select('establishmentId').get();
+      return uniqueCountyIds(snap.docs.map((d) => d.get('establishmentId') as string | undefined));
     },
     get: async (id) => {
       const snap = await db.collection('establishments').doc(id).get();
@@ -191,9 +199,14 @@ async function main() {
 
   const feedById = new Map(feed.map((item) => [item.establishmentId, item]));
   const requested = await store.backfillIds();
-  const ids = [...new Set([...feedById.keys(), ...requested, ...extraIds, ...known])];
+  const savedMissing: string[] = [];
+  for (const id of await store.savedEstablishmentIds()) {
+    if (needsHistoryBackfill(await store.get(id))) savedMissing.push(id);
+  }
+  const ids = [...new Set([...feedById.keys(), ...requested, ...savedMissing, ...extraIds, ...known])];
   console.log(
     `Feed: ${feed.length} reports. Backfill requests: ${requested.length}. ` +
+      `Saved restaurants missing history: ${savedMissing.length}. ` +
       `${fullRefresh ? `Full refresh (${fullRefresh}): ${known.length} known. ` : ''}Syncing ${ids.length} establishments.`,
   );
 

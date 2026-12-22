@@ -488,6 +488,8 @@ html[data-theme="light"] {
   padding-top: calc(var(--header-height) + 8px);
   padding-bottom: calc(var(--nav-height) + var(--tab-inset) + env(safe-area-inset-bottom) + 24px);
   min-height: 100dvh;
+  /* main is a flex child with auto margins, so it would otherwise grow to its widest content */
+  width: 100%;
   margin: 0 auto;
   padding-left: 1rem;
   padding-right: 1rem;

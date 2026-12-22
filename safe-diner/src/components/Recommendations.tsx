@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, Pencil, Plus, ExternalLink } from 'lucide-react';
 import {
   formatInspectionDate,
+  hasNewConcern,
   priceLabel,
   titleCase,
   type PreferencesDraft,
@@ -26,7 +27,7 @@ interface Props {
 export default function Recommendations({ ranked, preferences, ratings, onAdd, onEdit, onBrowse }: Props) {
   const recommended = ranked.filter((r) => r.recommended);
   const excluded = ranked.filter((r) => !r.recommended);
-  const flagged = ranked.filter((r) => r.flags.some((f) => f.severity !== 'info'));
+  const flagged = ranked.filter((r) => hasNewConcern(r.flags));
 
   if (ranked.length === 0) {
     return (
@@ -58,7 +59,7 @@ export default function Recommendations({ ranked, preferences, ratings, onAdd, o
 
       {flagged.length > 0 && (
         <div className="callout callout-warning">
-          {flagged.length} saved {flagged.length === 1 ? 'restaurant has' : 'restaurants have'} new inspection concerns.
+          {flagged.length} saved {flagged.length === 1 ? 'restaurant has' : 'restaurants have'} a concerning inspection report this week.
         </div>
       )}
 
@@ -108,6 +109,9 @@ function RestaurantRow({ item, ratings, onEdit }: RowProps) {
             {restaurant.cuisine} · {priceLabel(restaurant.priceLevel)}
             {rating ? ` · ${rating}` : ''}
           </div>
+          {!item.recommended && blockers.length > 0 && (
+            <div className="row-blockers">{blockers.join(' · ')}</div>
+          )}
           <FlagChips flags={flags} />
         </div>
         <ChevronDown size={18} className={`chevron${open ? ' chevron-open' : ''}`} />

@@ -119,7 +119,16 @@ describe('restaurants', () => {
     await assertFails(addDoc(restaurants, restaurant('alice', { name: '' })));
     await assertFails(addDoc(restaurants, restaurant('alice', { establishmentId: 'abc' })));
     await assertFails(addDoc(restaurants, restaurant('alice', { personalRating: 6 })));
+    await assertFails(addDoc(restaurants, restaurant('alice', { cuisine: '' })));
+    await assertFails(addDoc(restaurants, restaurant('alice', { createdAt: '' })));
+    await assertFails(addDoc(restaurants, restaurant('alice', { updatedAt: 'x'.repeat(41) })));
     await assertFails(addDoc(collection(guest(), 'restaurants'), restaurant('alice')));
+  });
+
+  it('keeps the creation time fixed when a diner edits a restaurant', async () => {
+    const db = alice();
+    const ref = await assertSucceeds(addDoc(collection(db, 'restaurants'), restaurant('alice')));
+    await assertFails(setDoc(ref, restaurant('alice', { createdAt: '2020-01-01T00:00:00.000Z' })));
   });
 
   it("keeps other diners' restaurants private", async () => {
@@ -144,6 +153,7 @@ describe('diningPreferences', () => {
     const db = alice();
     await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('alice', { minHealthScore: 101 })));
     await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('alice', { maxPriceLevel: 0 })));
+    await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('alice', { updatedAt: 'x'.repeat(41) })));
     await assertFails(setDoc(doc(db, 'diningPreferences', 'alice'), preferences('bob')));
     await assertFails(setDoc(doc(db, 'diningPreferences', 'bob'), preferences('bob')));
     await assertFails(getDoc(doc(db, 'diningPreferences', 'bob')));

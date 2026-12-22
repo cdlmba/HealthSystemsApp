@@ -68,11 +68,11 @@ npx firebase login && npm run deploy:rules -- --project <project-id>
 | `diningPreferences/{uid}` | Each diner | Favorite cuisines, max budget, dietary needs, minimum health score |
 | `establishments/{countyId}` | Import job | County record with its recent inspections |
 | `inspectionSync/status` | Import job | Last sync time and counts |
-| `backfillRequests/{countyId}` | Diners (create or re-request) | Asks the next import to load a record's full history |
+| `backfillRequests/{countyId}` | Diners (create or re-request) | Asks the next import to load a record's full history when a saved restaurant is linked |
 
 ## Inspection import
 
-`scripts/sync-inspections.ts` reads the county [RSS feed](https://www1.springfieldmo.gov/foodpermits/rss.aspx) (a rolling 7 days), loads each establishment's full history page, processes backfill requests, and writes to Firestore with the Admin SDK.
+`scripts/sync-inspections.ts` reads the county [RSS feed](https://www1.springfieldmo.gov/foodpermits/rss.aspx) (a rolling 7 days), loads each establishment's full history page, processes backfill requests, and also loads history for saved restaurants whose county records are missing from Firestore. It writes to Firestore with the Admin SDK. Linking a restaurant asks for that backfill immediately, and the next import fills in any saved restaurant that still has no history, so diners don't wait for the place to show up in the 7-day feed.
 
 The GitHub Actions workflow `.github/workflows/safe-diner-inspections.yml` runs it daily so no report falls out of the 7-day window. If the last successful sync is older than that window (for example, after the schedule was paused), the next run re-syncs every known establishment's history page and adds a warning to the run, since establishments first inspected during the gap have to be backfilled by ID. To turn it on:
 
@@ -101,4 +101,8 @@ Each diner rates their saved restaurants from 1 to 5. When a restaurant is linke
 
 ## Health scores
 
-Each inspection starts at 100, loses 12 per priority violation and 4 per nonpriority violation, and loses 10 more when a reinspection is required; a suspended or closed result scores 0. The health score weights the last three inspections 60/25/15. Recommendations exclude restaurants below your minimum score, with a suspended or closed permit, or missing a dietary need, then rank the rest by health (45%), cuisine, budget, and dietary fit (15% each), and your rating (10%). Scores are Safe Diner's own estimate, not an official county rating.
+Each inspection starts at 100, loses 12 per priority violation and 4 per nonpriority violation, and loses 10 more when a reinspection is required; a suspended or closed result scores 0. The health score weights the last three inspections 60/25/15. Recommendations exclude restaurants with no health score, below your minimum score, with a suspended or closed permit, or missing a dietary need, and show those reasons on the list. Remaining places rank by health (45%), cuisine, budget, and dietary fit (15% each), and your rating (10%). Scores are Safe Diner's own estimate, not an official county rating.
+
+## Weekly flags
+
+Saved restaurants with a county report from the past 7 days are flagged as new, along with any priority violations, required reinspection, or repeat violations in that report. A suspended or closed permit stays flagged until a later report replaces it. Older violations no longer show as flags but still lower the health score. The This Week tab lists every new county report, and you can add a restaurant straight from it.
