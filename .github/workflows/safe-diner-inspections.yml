@@ -3,7 +3,9 @@ name: Safe Diner inspection sync
 on:
   schedule:
     # Daily at 12:15 UTC (6:15am Central standard time). The county feed only
-    # covers a rolling 7 days, so daily runs never leave gaps between reports.
+    # covers a rolling 7 days, so daily runs leave room for several failed or
+    # skipped runs. If the last successful sync is older than the window anyway,
+    # the import re-syncs every known establishment to fill the gap.
     - cron: '15 12 * * *'
   workflow_dispatch:
     inputs:
@@ -11,6 +13,11 @@ on:
         description: County establishment IDs or EstInsp.aspx URLs to backfill (space-separated)
         required: false
         default: ''
+      refresh_all:
+        description: Re-sync every establishment already in Firestore
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: safe-diner-inspections
@@ -44,4 +51,5 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.SAFE_DINER_FIREBASE_SERVICE_ACCOUNT }}
           ESTABLISHMENT_IDS: ${{ inputs.establishment_ids }}
-        run: npm run inspections:sync -- $ESTABLISHMENT_IDS
+          REFRESH_ALL: ${{ inputs.refresh_all && '--all' || '' }}
+        run: npm run inspections:sync -- $REFRESH_ALL $ESTABLISHMENT_IDS

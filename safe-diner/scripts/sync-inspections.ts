@@ -5,6 +5,8 @@
  * - Loads each establishment's full inspection history page.
  * - Also loads any establishments the app asked to backfill
  *   (backfillRequests/{id}) or that are passed as arguments.
+ * - If the last successful sync is older than the feed's window, or --all is
+ *   passed, re-syncs every known establishment so no inspection is missed.
  * - Writes establishments/{id} and inspectionSync/status.
  *
  * Credentials: FIREBASE_SERVICE_ACCOUNT (service account JSON) or
@@ -13,6 +15,7 @@
  *
  *   npm run inspections:sync                  # Firestore
  *   npm run inspections:sync -- 71291 59998   # plus backfill these IDs
+ *   npm run inspections:sync -- --all         # re-sync every known establishment
  *   npm run inspections:demo                  # write the demo-mode JSON snapshot instead
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -27,6 +30,7 @@ import {
   type FeedItem,
   type ParsedEstablishment,
 } from '../src/lib/inspectionParser';
+import { daysSince, FEED_WINDOW_DAYS, hasCoverageGap } from '../src/lib/syncCoverage';
 import type { InspectedEstablishment, InspectionSnapshot, InspectionSyncStatus } from '../src/types';
 
 const COUNTY = 'Springfield-Greene County, MO';
@@ -44,6 +48,8 @@ async function fetchText(url: string): Promise<string> {
 }
 
 interface Store {
+  lastStatus(): Promise<InspectionSyncStatus | undefined>;
+  knownIds(): Promise<string[]>;
   backfillIds(): Promise<string[]>;
   get(id: string): Promise<InspectedEstablishment | undefined>;
   put(establishment: InspectedEstablishment): Promise<void>;
@@ -61,6 +67,8 @@ async function jsonStore(file: string): Promise<Store> {
   }
   const establishments = snapshot?.establishments ?? {};
   return {
+    lastStatus: async () => snapshot?.status,
+    knownIds: async () => Object.keys(establishments),
     backfillIds: async () => [],
     get: async (id) => establishments[id],
     put: async (e) => {
@@ -86,6 +94,14 @@ async function firestoreStore(): Promise<Store> {
   const db = getFirestore();
   db.settings({ ignoreUndefinedProperties: true });
   return {
+    lastStatus: async () => {
+      const snap = await db.collection('inspectionSync').doc('status').get();
+      return snap.exists ? (snap.data() as InspectionSyncStatus) : undefined;
+    },
+    knownIds: async () => {
+      const snap = await db.collection('establishments').select().get();
+      return snap.docs.map((d) => d.id);
+    },
     backfillIds: async () => {
       const snap = await db.collection('backfillRequests').limit(MAX_BACKFILL_PER_RUN).get();
       return snap.docs.map((d) => d.id).filter((id) => /^\d{1,12}$/.test(id));
@@ -140,7 +156,10 @@ async function main() {
   const jsonIndex = args.indexOf('--json');
   const jsonFile = jsonIndex === -1 ? null : args[jsonIndex + 1];
   if (jsonIndex !== -1 && !jsonFile) throw new Error('--json needs an output path.');
-  const idArgs = args.filter((_, i) => jsonIndex === -1 || (i !== jsonIndex && i !== jsonIndex + 1));
+  const refreshAll = args.includes('--all');
+  const idArgs = args.filter(
+    (arg, i) => arg !== '--all' && (jsonIndex === -1 || (i !== jsonIndex && i !== jsonIndex + 1)),
+  );
   const extraIds = idArgs.flatMap((arg) => arg.match(/\d{1,12}/g) ?? []);
 
   const store = jsonFile ? await jsonStore(jsonFile) : await firestoreStore();
@@ -152,11 +171,28 @@ async function main() {
     throw new Error('The county feed has reports but none could be parsed; its format may have changed.');
   }
 
+  const startedAt = new Date();
+  const now = startedAt.toISOString();
+  const lastSyncAt = (await store.lastStatus())?.updatedAt;
+  const gap = hasCoverageGap(lastSyncAt, startedAt);
+  const fullRefresh = gap ? 'gap' : refreshAll ? 'requested' : undefined;
+  const known = fullRefresh ? await store.knownIds() : [];
+  if (gap && lastSyncAt) {
+    const message =
+      `The last successful sync was ${daysSince(lastSyncAt, startedAt)} days ago, but the county feed only covers ${FEED_WINDOW_DAYS}. ` +
+      `Re-syncing all ${known.length} known establishments to recover missed inspections. ` +
+      'Establishments first inspected during the gap are not known yet; backfill them by ID.';
+    // Shows as an annotation on the GitHub Actions run.
+    console.log(`::warning title=Inspection sync gap::${message}`);
+  }
+
   const feedById = new Map(feed.map((item) => [item.establishmentId, item]));
   const requested = await store.backfillIds();
-  const ids = [...new Set([...feedById.keys(), ...requested, ...extraIds])];
-  const now = new Date().toISOString();
-  console.log(`Feed: ${feed.length} reports. Backfill requests: ${requested.length}. Syncing ${ids.length} establishments.`);
+  const ids = [...new Set([...feedById.keys(), ...requested, ...extraIds, ...known])];
+  console.log(
+    `Feed: ${feed.length} reports. Backfill requests: ${requested.length}. ` +
+      `${fullRefresh ? `Full refresh (${fullRefresh}): ${known.length} known. ` : ''}Syncing ${ids.length} establishments.`,
+  );
 
   let synced = 0;
   let historyFailures = 0;
@@ -184,7 +220,14 @@ async function main() {
     throw new Error(`Could not load inspection history for ${historyFailures} of ${ids.length} establishments.`);
   }
 
-  await store.finish({ source: COUNTY_FEED_URL, county: COUNTY, updatedAt: now, feedReports: feed.length, synced });
+  await store.finish({
+    source: COUNTY_FEED_URL,
+    county: COUNTY,
+    updatedAt: now,
+    feedReports: feed.length,
+    synced,
+    ...(fullRefresh ? { fullRefresh } : {}),
+  });
   console.log(`Synced ${synced} establishments.`);
 }
 
