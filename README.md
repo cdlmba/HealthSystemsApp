@@ -4,6 +4,8 @@
 
 # Run and deploy your AI Studio app
 
+This repository holds two separate apps: Dean Tracker at the repository root, and [Safe Diner](safe-diner/README.md) in the `safe-diner/` folder, which has its own dependencies, sign-in, app icon, and Firebase project.
+
 This contains everything you need to run your app locally.
 
 View your app in AI Studio: https://ai.studio/apps/65d8c93c-851d-4c55-9faf-e06b7bc8ff97
