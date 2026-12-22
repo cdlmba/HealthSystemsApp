@@ -51,6 +51,7 @@ Inspection data doesn't require redeploys: the app reads it from Firestore, whic
 | Collection | Written by | Contents |
 | --- | --- | --- |
 | `restaurants/{id}` | Each diner | Saved restaurant, linked county record, cuisine, price, dietary options, rating, notes |
+| `ratings/{countyId}_{uid}` | Each diner | Their 1-5 rating for a county record, readable by all signed-in diners to compute averages |
 | `diningPreferences/{uid}` | Each diner | Favorite cuisines, max budget, dietary needs, minimum health score |
 | `establishments/{countyId}` | Import job | County record with its recent inspections |
 | `inspectionSync/status` | Import job | Last sync time and counts |
@@ -80,6 +81,10 @@ Run it locally with `FIREBASE_SERVICE_ACCOUNT='<json>' npm run inspections:sync 
 ## Design
 
 All colors, type, radii, and spacing come from `src/styles/tokens.css`. The current values are placeholders until the TSD CRM design system is ported.
+
+## Ratings
+
+Each diner rates their saved restaurants from 1 to 5. When a restaurant is linked to a county record, Safe Diner also saves that rating to `ratings/` so the app can show the average across all diners next to your own. Restaurants without a county link only show your rating. In demo mode you're the only diner, so the average is your own rating.
 
 ## Health scores
 

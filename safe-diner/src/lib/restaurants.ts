@@ -4,6 +4,7 @@ import type {
   InspectionRecord,
   PriceLevel,
   Restaurant,
+  RestaurantRating,
 } from '../types';
 
 export const CUISINES = [
@@ -193,6 +194,50 @@ export function reportsThisWeek(establishments: InspectedEstablishment[], asOf: 
   return establishments
     .filter((e) => e.inspections[0] && isReportThisWeek(e.inspections[0], asOf))
     .sort((a, b) => b.inspections[0].date.localeCompare(a.inspections[0].date));
+}
+
+// ── Ratings ─────────────────────────────────────────────────────────────────────────
+
+export interface RatingSummary {
+  average: number; // 1-5
+  count: number;
+}
+
+export const ratingDocId = (establishmentId: string, userId: string) => `${establishmentId}_${userId}`;
+
+export const formatAverage = (average: number) => average.toFixed(1);
+
+const isValidRating = (rating: unknown): rating is number =>
+  typeof rating === 'number' && Number.isInteger(rating) && rating >= 1 && rating <= 5;
+
+/**
+ * A diner's shared rating for each linked county record. If several saved
+ * restaurants point at the same record, the most recently updated rating wins.
+ */
+export function userRatings(restaurants: Restaurant[]): Record<string, number> {
+  const latest: Record<string, Restaurant> = {};
+  for (const r of restaurants) {
+    if (!r.establishmentId || !isValidRating(r.personalRating)) continue;
+    const current = latest[r.establishmentId];
+    if (!current || r.updatedAt > current.updatedAt) latest[r.establishmentId] = r;
+  }
+  return Object.fromEntries(Object.entries(latest).map(([id, r]) => [id, r.personalRating!]));
+}
+
+/** Average rating and number of diners per county record. */
+export function summarizeRatings(
+  ratings: Pick<RestaurantRating, 'establishmentId' | 'rating'>[],
+): Record<string, RatingSummary> {
+  const totals: Record<string, { sum: number; count: number }> = {};
+  for (const { establishmentId, rating } of ratings) {
+    if (!establishmentId || !isValidRating(rating)) continue;
+    const t = (totals[establishmentId] ??= { sum: 0, count: 0 });
+    t.sum += rating;
+    t.count += 1;
+  }
+  return Object.fromEntries(
+    Object.entries(totals).map(([id, { sum, count }]) => [id, { average: sum / count, count }]),
+  );
 }
 
 /** Extracts a county establishment ID from an ID or an EstInsp.aspx URL. */
