@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_PREFERENCES,
+  hasNewConcern,
   healthScore,
   inspectionFlags,
   inspectionScore,
@@ -94,6 +95,32 @@ describe('flags', () => {
 
   it('does not flag old clean reports', () => {
     expect(inspectionFlags(establishment('1', [inspection({ date: '2026-10-01T10:00:00' })]), asOf)).toEqual([]);
+  });
+
+  it('only flags violations from this week, but keeps flagging a suspended or closed permit', () => {
+    const old = inspectionFlags(
+      establishment('1', [
+        inspection({
+          date: '2026-10-01T10:00:00',
+          result: 'Permitted with Reinspection',
+          priorityViolations: 2,
+          violations: [{ priority: true, text: 'No soap at hand sink. Repeat violation.' }],
+        }),
+      ]),
+      asOf,
+    );
+    expect(old).toEqual([]);
+
+    const closed = inspectionFlags(establishment('1', [inspection({ date: '2026-10-01T10:00:00', result: 'Suspended' })]), asOf);
+    expect(closed.map((f) => f.kind)).toEqual(['closed']);
+  });
+
+  it('counts a concern only when it comes from this week', () => {
+    const flagsFor = (overrides: Partial<InspectionRecord>) =>
+      inspectionFlags(establishment('1', [inspection(overrides)]), asOf);
+    expect(hasNewConcern(flagsFor({ date: '2026-12-20T09:00:00', priorityViolations: 1 }))).toBe(true);
+    expect(hasNewConcern(flagsFor({ date: '2026-12-20T09:00:00' }))).toBe(false);
+    expect(hasNewConcern(flagsFor({ date: '2026-10-01T10:00:00', result: 'Suspended' }))).toBe(false);
   });
 });
 
