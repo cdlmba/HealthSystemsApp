@@ -20,7 +20,7 @@ Without a Firebase config the app runs in **demo mode**: restaurants are saved i
 
 1. Create a Firebase project for Safe Diner, add a web app, and enable **Google** sign-in (Authentication) and **Cloud Firestore**.
 2. Copy `.env.example` to `.env.local` and fill in the web app config. Add the same `VITE_FIREBASE_*` values wherever the app is built and hosted.
-3. Deploy the security rules: `npx firebase-tools deploy --only firestore:rules --project <project-id>`.
+3. Deploy the security rules (see [Firestore security rules](#firestore-security-rules)).
 4. Add your Cloudflare Pages domains (e.g. `safe-diner.pages.dev` and any custom domain) under Authentication → Settings → **Authorized domains**.
 
 ## Install as an app (PWA)
@@ -46,6 +46,19 @@ To deploy by hand instead: `npx wrangler login`, then `npm run deploy` (uses `wr
 
 Inspection data doesn't require redeploys: the app reads it from Firestore, which the import job updates.
 
+### Firestore security rules
+
+`firestore.rules` lets each diner read and write only their own restaurants and preferences, lets signed-in diners read county inspection data and request backfills, and denies everything else.
+
+The GitHub Actions workflow `.github/workflows/safe-diner-firestore-rules.yml` tests the rules in the Firestore emulator on pull requests that change them, and deploys them to production when they change on main. It uses the `SAFE_DINER_FIREBASE_SERVICE_ACCOUNT` secret from the inspection import, and deploys to that key's project. The service account needs the **Firebase Rules Admin** role (Google Cloud console → IAM). Run the workflow manually to publish the current rules.
+
+To test or deploy them yourself (the emulator needs Java 21+):
+
+```bash
+npm run test:rules
+npx firebase login && npm run deploy:rules -- --project <project-id>
+```
+
 ### Firestore collections
 
 | Collection | Written by | Contents |
@@ -54,7 +67,7 @@ Inspection data doesn't require redeploys: the app reads it from Firestore, whic
 | `diningPreferences/{uid}` | Each diner | Favorite cuisines, max budget, dietary needs, minimum health score |
 | `establishments/{countyId}` | Import job | County record with its recent inspections |
 | `inspectionSync/status` | Import job | Last sync time and counts |
-| `backfillRequests/{countyId}` | Diners (create only) | Asks the next import to load a record's full history |
+| `backfillRequests/{countyId}` | Diners (create or re-request) | Asks the next import to load a record's full history |
 
 ## Inspection import
 

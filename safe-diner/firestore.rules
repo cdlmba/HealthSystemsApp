@@ -66,9 +66,10 @@ service cloud.firestore {
       allow read: if signedIn();
     }
 
-    // Ask the next import to load a county record's full history
+    // Ask the next import to load a county record's full history. Another diner
+    // may have already asked for the same record, which makes the write an update.
     match /backfillRequests/{establishmentId} {
-      allow create: if signedIn() &&
+      allow create, update: if signedIn() &&
                     establishmentId.matches('^[0-9]{1,12}$') &&
                     request.resource.data.keys().hasOnly(['requestedBy', 'requestedAt']) &&
                     request.resource.data.requestedBy == request.auth.uid &&
