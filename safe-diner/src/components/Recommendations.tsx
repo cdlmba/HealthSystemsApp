@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ChevronDown, Map, Navigation, Pencil, Plus, ExternalLink } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, ExternalLink } from 'lucide-react';
 import { formatInspectionDate, priceLabel, titleCase, type PreferencesDraft, type RankedRestaurant } from '../lib/restaurants';
-import { mapsDirectionsUrl, mapsEmbedUrl, mapsQuery, mapsSearchUrl } from '../lib/maps';
+import { mapsEmbedUrl, mapsQuery } from '../lib/maps';
 import type { Restaurant } from '../types';
 import { FlagChips, ScoreBadge } from './Flags';
+import MapLinks from './MapLinks';
 
 interface Props {
   ranked: RankedRestaurant[];
@@ -75,7 +76,8 @@ export default function Recommendations({ ranked, preferences, onAdd, onEdit, on
 function RestaurantRow({ item, onEdit }: { item: RankedRestaurant; onEdit: (r: Restaurant) => void }) {
   const [open, setOpen] = useState(false);
   const { restaurant, establishment, health, flags, reasons, blockers } = item;
-  const query = mapsQuery(restaurant.name, establishment?.address || restaurant.address);
+  const address = establishment?.address || restaurant.address;
+  const query = mapsQuery(restaurant.name, address);
   const embed = open ? mapsEmbedUrl(query) : null;
   const latest = establishment?.inspections[0];
 
@@ -144,12 +146,7 @@ function RestaurantRow({ item, onEdit }: { item: RankedRestaurant; onEdit: (r: R
           )}
 
           <div className="actions">
-            <a className="btn btn-secondary btn-sm" href={mapsSearchUrl(query)} target="_blank" rel="noreferrer">
-              <Map size={15} /> Open in Maps
-            </a>
-            <a className="btn btn-secondary btn-sm" href={mapsDirectionsUrl(query)} target="_blank" rel="noreferrer">
-              <Navigation size={15} /> Directions
-            </a>
+            <MapLinks query={query} name={restaurant.name} />
             {establishment && (
               <a className="btn btn-secondary btn-sm" href={establishment.url} target="_blank" rel="noreferrer">
                 <ExternalLink size={15} /> County record
@@ -159,7 +156,7 @@ function RestaurantRow({ item, onEdit }: { item: RankedRestaurant; onEdit: (r: R
               <Pencil size={15} /> Edit
             </button>
           </div>
-          {establishment && <p className="fine">{titleCase(establishment.address)}</p>}
+          {address && <p className="fine">{titleCase(address)}</p>}
         </div>
       )}
     </li>
