@@ -67,7 +67,9 @@ The GitHub Actions workflow `.github/workflows/safe-diner-inspections.yml` runs 
 3. Set the repository variable `SAFE_DINER_SYNC_ENABLED` to `true`.
 4. Run the workflow once manually to seed data. You can pass county IDs or record links to backfill specific restaurants.
 
-The job fails when the feed can't be read or parsed, or when most history pages fail, so GitHub's failed-workflow notifications act as the alert.
+The job fails when the feed can't be read, has or parses no reports, or when most history pages fail to load or parse (for example after a change to the county's site). A failed run opens a GitHub issue labeled `safe-diner-import` (or comments on the open one), which notifies repository watchers, and the next successful run closes it. A failed run doesn't overwrite `inspectionSync/status`, so the app keeps showing when data was last updated.
+
+GitHub pauses scheduled workflows after 60 days without repository activity and emails the repository owner; re-enable it from the Actions tab.
 
 Run it locally with `FIREBASE_SERVICE_ACCOUNT='<json>' npm run inspections:sync -- [ids...]`.
 

@@ -8,8 +8,9 @@
  * - Writes establishments/{id} and inspectionSync/status.
  *
  * Credentials: FIREBASE_SERVICE_ACCOUNT (service account JSON) or
- * GOOGLE_APPLICATION_CREDENTIALS. Exits non-zero when the feed can't be read
- * or parsed, so the scheduled workflow fails and GitHub sends an alert.
+ * GOOGLE_APPLICATION_CREDENTIALS. Exits non-zero when the feed can't be read,
+ * parses no reports, or most history pages fail, so the scheduled workflow
+ * fails and opens an alert issue. Set IMPORT_ERROR_FILE to save the reason.
  *
  *   npm run inspections:sync                  # Firestore
  *   npm run inspections:sync -- 71291 59998   # plus backfill these IDs
@@ -17,6 +18,7 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { feedProblem, historyProblem } from '../src/lib/importHealth';
 import {
   COUNTY_FEED_URL,
   establishmentUrl,
@@ -147,10 +149,8 @@ async function main() {
 
   const xml = await fetchText(COUNTY_FEED_URL);
   const feed = parseFeed(xml);
-  if (!/<rss[\s>]/i.test(xml)) throw new Error('The county feed did not return RSS; its address or format may have changed.');
-  if (feed.length === 0 && /<item>/i.test(xml)) {
-    throw new Error('The county feed has reports but none could be parsed; its format may have changed.');
-  }
+  const feedError = feedProblem(xml, feed.length);
+  if (feedError) throw new Error(feedError);
 
   const feedById = new Map(feed.map((item) => [item.establishmentId, item]));
   const requested = await store.backfillIds();
@@ -164,6 +164,11 @@ async function main() {
     let history: ParsedEstablishment | null = null;
     try {
       history = parseHistoryPage(await fetchText(establishmentUrl(id)), id);
+      // A report in this week's feed means the page should list at least that inspection.
+      if (feedById.has(id) && !history?.inspections.length) {
+        historyFailures++;
+        console.warn(`Could not parse inspection history for ${id}.`);
+      }
     } catch (error) {
       historyFailures++;
       console.warn(`Could not load history for ${id}:`, error);
@@ -180,15 +185,18 @@ async function main() {
     await sleep(REQUEST_DELAY_MS);
   }
 
-  if (ids.length > 0 && historyFailures > ids.length / 2) {
-    throw new Error(`Could not load inspection history for ${historyFailures} of ${ids.length} establishments.`);
-  }
+  const historyError = historyProblem(ids.length, historyFailures);
+  if (historyError) throw new Error(historyError);
 
   await store.finish({ source: COUNTY_FEED_URL, county: COUNTY, updatedAt: now, feedReports: feed.length, synced });
   console.log(`Synced ${synced} establishments.`);
 }
 
-main().catch((error) => {
+main().catch(async (error) => {
   console.error(error);
+  const errorFile = process.env.IMPORT_ERROR_FILE;
+  if (errorFile) {
+    await writeFile(errorFile, `${error instanceof Error ? error.message : String(error)}\n`).catch(() => {});
+  }
   process.exit(1);
 });
