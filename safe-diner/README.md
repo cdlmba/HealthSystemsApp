@@ -73,7 +73,21 @@ Run it locally with `FIREBASE_SERVICE_ACCOUNT='<json>' npm run inspections:sync 
 
 ## Google Maps
 
-"Open in Maps" and "Directions" links need no setup. For embedded maps, create a key for the **Maps Embed API**, restrict it to your app's domains, and set `VITE_GOOGLE_MAPS_API_KEY`.
+"Open in Maps" and "Directions" links need no setup. Embedded maps use the **Maps Embed API** and appear only when `VITE_GOOGLE_MAPS_API_KEY` is set at build time.
+
+The key ships in the browser bundle, so restrict it before using it:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), pick or create a project with billing enabled (the Maps Embed API itself is free), then enable **Maps Embed API** under APIs & Services → Library.
+2. Under APIs & Services → Credentials, choose **Create credentials → API key**, and open the new key.
+3. Under **Application restrictions**, choose **Websites** and add:
+   - `https://safe-diner.pages.dev/*` (production)
+   - `https://*.safe-diner.pages.dev/*` (Cloudflare Pages preview deployments)
+   - `https://<your-custom-domain>/*`, if Safe Diner has one
+   - `http://localhost:3001/*` and `http://localhost:8788/*` for `npm run dev` and `wrangler pages dev`. Leave these out of the production key if you'd rather use a separate local key.
+4. Under **API restrictions**, choose **Restrict key** and select only **Maps Embed API**. Save.
+5. Set `VITE_GOOGLE_MAPS_API_KEY` in Cloudflare Pages (Settings → Variables and Secrets, for both Production and Preview) and in `.env.local` for local work, then redeploy. Vite inlines the value at build time, so changing it needs a new build.
+
+To check it, open a restaurant in the deployed app: the map should load. A grey "This page can't load Google Maps correctly" frame or a `RefererNotAllowedMapError` means the domain isn't in the key's website list.
 
 ## Design
 
