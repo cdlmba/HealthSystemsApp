@@ -1,0 +1,47 @@
+name: Safe Diner inspection sync
+
+on:
+  schedule:
+    # Daily at 12:15 UTC (6:15am Central standard time). The county feed only
+    # covers a rolling 7 days, so daily runs never leave gaps between reports.
+    - cron: '15 12 * * *'
+  workflow_dispatch:
+    inputs:
+      establishment_ids:
+        description: County establishment IDs or EstInsp.aspx URLs to backfill (space-separated)
+        required: false
+        default: ''
+
+concurrency:
+  group: safe-diner-inspections
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Scheduled runs start once the repository variable SAFE_DINER_SYNC_ENABLED is "true".
+    if: github.event_name == 'workflow_dispatch' || vars.SAFE_DINER_SYNC_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: safe-diner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: safe-diner/package-lock.json
+      - run: npm ci
+      - name: Check Firebase credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.SAFE_DINER_FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Add the SAFE_DINER_FIREBASE_SERVICE_ACCOUNT repository secret (a Firebase service account JSON key)."
+            exit 1
+          fi
+      - name: Sync county inspections into Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.SAFE_DINER_FIREBASE_SERVICE_ACCOUNT }}
+          ESTABLISHMENT_IDS: ${{ inputs.establishment_ids }}
+        run: npm run inspections:sync -- $ESTABLISHMENT_IDS

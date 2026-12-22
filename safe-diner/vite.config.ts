@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -6,21 +5,39 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   plugins: [
     react(),
-    tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Safe Diner',
         short_name: 'Safe Diner',
-        description: 'Safe Diner helps you eat out with confidence.',
-        theme_color: '#c2410c',
-        background_color: '#fff7ed',
+        description: 'Springfield restaurants ranked by county health inspections and your preferences.',
+        id: '/',
+        start_url: '/',
+        scope: '/',
         display: 'standalone',
+        orientation: 'portrait',
+        theme_color: '#f5f5f7',
+        background_color: '#f5f5f7',
+        categories: ['food', 'health', 'lifestyle'],
         icons: [
-          { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        navigateFallback: '/index.html',
+        // Firebase Auth helper pages must reach the network.
+        navigateFallbackDenylist: [/^\/__\//],
+        runtimeCaching: [
+          {
+            // Demo-mode inspection snapshot
+            urlPattern: ({ url }) => url.pathname.startsWith('/demo/'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'safe-diner-demo-data', expiration: { maxEntries: 5 } },
+          },
         ],
       },
     }),
@@ -28,16 +45,12 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('firebase')) return 'firebase';
-            return 'vendor';
-          }
-        },
+        manualChunks: (id: string) =>
+          id.includes('node_modules/firebase') || id.includes('node_modules/@firebase') ? 'firebase' : undefined,
       },
     },
   },
-  server: {
-    hmr: process.env.DISABLE_HMR !== 'true',
+  test: {
+    environment: 'node',
   },
-});
+} as any);
