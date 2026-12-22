@@ -6,7 +6,10 @@ import {
   inspectionScore,
   parseEstablishmentId,
   rankRestaurants,
+  summarizeRatings,
+  userRatings,
 } from '../src/lib/restaurants';
+import { averageText, ratingText } from '../src/components/Ratings';
 import type { InspectedEstablishment, InspectionRecord, Restaurant } from '../src/types';
 
 const inspection = (overrides: Partial<InspectionRecord>): InspectionRecord => ({
@@ -125,5 +128,42 @@ describe('recommendations', () => {
     expect(parseEstablishmentId('https://www1.springfieldmo.gov/foodpermits/EstInsp.aspx?est=71291')).toBe('71291');
     expect(parseEstablishmentId(' 59998 ')).toBe('59998');
     expect(parseEstablishmentId('Dublins Pass')).toBeNull();
+  });
+});
+
+describe('ratings', () => {
+  it('averages ratings per county record and ignores invalid values', () => {
+    const summary = summarizeRatings([
+      { establishmentId: '1', rating: 5 },
+      { establishmentId: '1', rating: 4 },
+      { establishmentId: '1', rating: 4 },
+      { establishmentId: '2', rating: 2 },
+      { establishmentId: '2', rating: 9 },
+      { establishmentId: '', rating: 5 },
+    ]);
+    expect(summary['1'].count).toBe(3);
+    expect(summary['1'].average).toBeCloseTo(4.333, 3);
+    expect(summary['2']).toEqual({ average: 2, count: 1 });
+    expect(Object.keys(summary)).toEqual(['1', '2']);
+  });
+
+  it('shares one rating per linked record, preferring the latest update', () => {
+    expect(
+      userRatings([
+        restaurant({ name: 'A', establishmentId: '1', personalRating: 2, updatedAt: '2026-12-01T00:00:00Z' }),
+        restaurant({ id: 'b', name: 'B', establishmentId: '1', personalRating: 5, updatedAt: '2026-12-10T00:00:00Z' }),
+        restaurant({ name: 'Unrated', establishmentId: '2' }),
+        restaurant({ name: 'Unlinked', personalRating: 4 }),
+      ]),
+    ).toEqual({ '1': 5 });
+  });
+
+  it('describes personal and average ratings', () => {
+    expect(ratingText(4, { average: 4.25, count: 6 })).toBe('You ★ 4 · Avg ★ 4.3 (6)');
+    expect(ratingText(undefined, { average: 3, count: 1 })).toBe('Avg ★ 3.0 (1)');
+    expect(ratingText(undefined, undefined)).toBe('');
+    expect(averageText(true, { average: 4.5, count: 2 })).toBe('Diners average ★ 4.5 from 2 diners.');
+    expect(averageText(true, undefined)).toBe('No diners have rated this place yet.');
+    expect(averageText(false, undefined)).toMatch(/Link a county record/);
   });
 });
